@@ -92,7 +92,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       </div>
 
       {suggestions.length > 0 && (
-        <div className="mt-12 lg:mt-16">
+        <div className="mt-12 hidden md:block lg:mt-16">
           <ScrollRow title="Find your next favourite">
             {suggestions.map((p, i) => (
               <li key={p.id} className="w-[72%] shrink-0 snap-start sm:w-[44%] md:w-[31%] lg:w-[calc((100%-24px)/4)]">
