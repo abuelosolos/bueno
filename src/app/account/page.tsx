@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { desc, eq, inArray } from "drizzle-orm";
-import { SignOutButton } from "@/components/auth/SignOutButton";
 import { AccountTabs } from "@/components/account/AccountTabs";
 import type { OrderRow } from "@/components/account/OrdersPanel";
 import { ScrollRow } from "@/components/account/ScrollRow";
@@ -76,9 +75,6 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             <p className="text-fs-14 text-mute md:text-fs-16">XBK Member Since {memberSince(session.user.createdAt)}</p>
           </div>
         </div>
-        <div className="hidden md:block">
-          <SignOutButton />
-        </div>
       </header>
 
       <div className="mt-12 lg:mt-16">
@@ -92,7 +88,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       </div>
 
       {suggestions.length > 0 && (
-        <div className="mt-12 lg:mt-16">
+        <div className="mt-12 hidden md:block lg:mt-16">
           <ScrollRow title="Find your next favourite">
             {suggestions.map((p, i) => (
               <li key={p.id} className="w-[72%] shrink-0 snap-start sm:w-[44%] md:w-[31%] lg:w-[calc((100%-24px)/4)]">

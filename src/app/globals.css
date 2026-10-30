@@ -179,3 +179,10 @@ dialog.sheet[open] {
     animation: none;
   }
 }
+
+/* Account > Settings on phones: no site footer (set by AccountTabs). */
+@media (max-width: 767px) {
+  body[data-hide-footer-mobile] > footer {
+    display: none;
+  }
+}

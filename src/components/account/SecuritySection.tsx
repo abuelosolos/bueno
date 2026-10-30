@@ -108,7 +108,7 @@ export function SecuritySection() {
               ))}
             </ul>
             {sessions.length > 1 && (
-              <Button variant="outline" size="sm" disabled={busy} onClick={revokeOthers} className="mt-4">
+              <Button size="sm" disabled={busy} onClick={revokeOthers} className="mt-4 w-full md:w-auto">
                 Sign Out Of All Other Devices
               </Button>
             )}
@@ -122,7 +122,7 @@ export function SecuritySection() {
           This removes your profile, saved addresses and sign-in. Past orders are kept for our records.
         </p>
         {!confirming ? (
-          <Button variant="outline" onClick={() => setConfirming(true)}>
+          <Button onClick={() => setConfirming(true)} className="w-full bg-sale hover:bg-sale/90 md:w-auto">
             Delete Account
           </Button>
         ) : (
@@ -148,9 +148,9 @@ export function SecuritySection() {
                 Sign in with Google again
               </Button>
             )}
-            <div className="flex gap-3">
-              <Button type="submit" disabled={busy}>{busy ? "Deleting…" : "Permanently Delete"}</Button>
-              <Button type="button" variant="secondary" onClick={() => setConfirming(false)}>Cancel</Button>
+            <div className="flex flex-col gap-3 md:flex-row">
+              <Button type="submit" disabled={busy} className="w-full bg-sale hover:bg-sale/90 md:w-auto">{busy ? "Deleting…" : "Permanently Delete"}</Button>
+              <Button type="button" variant="secondary" onClick={() => setConfirming(false)} className="w-full md:w-auto">Cancel</Button>
             </div>
           </form>
         )}

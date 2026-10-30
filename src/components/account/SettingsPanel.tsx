@@ -1,6 +1,6 @@
 "use client";
 
-import { CaretLeft, CaretRight, Envelope, LinkSimple, Package, SignOut, User, UserCheck } from "@phosphor-icons/react";
+import { CaretLeft, CaretRight, Envelope, LinkSimple, Package, PencilSimple, User, UserCheck, X } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ComponentType } from "react";
 import { AddressesSection } from "@/components/account/AddressesSection";
@@ -66,21 +66,18 @@ export function SettingsPanel({
               </button>
             </li>
           ))}
-          <li className="border-b border-hairline-soft lg:border-0">
-            <button
-              type="button"
-              onClick={async () => {
-                await authClient.signOut();
-                router.push("/");
-                router.refresh();
-              }}
-              className="flex w-full items-center gap-4 py-4 text-left text-fs-16 text-ink transition-colors lg:py-3 lg:text-charcoal lg:hover:text-ink"
-            >
-              <SignOut size={24} aria-hidden />
-              <span className="flex-1">Sign Out</span>
-            </button>
-          </li>
         </ul>
+        <Button
+          variant="secondary"
+          className="mt-8 w-full"
+          onClick={async () => {
+            await authClient.signOut();
+            router.push("/");
+            router.refresh();
+          }}
+        >
+          Sign Out
+        </Button>
       </nav>
 
       <section aria-label={current.label} className={cn("min-w-0 lg:pt-1", !mobileOpen && "hidden lg:block")}>
@@ -166,9 +163,11 @@ function AccountDetails({ user }: { user: Account }) {
     if (!error) setEditingPassword(false);
   }
 
+  const nameChanged = name.trim() !== user.name && !!name.trim();
+
   return (
-    <div className="space-y-8">
-      <form onSubmit={saveName} noValidate className="space-y-4">
+    <div className="space-y-4">
+      <form id="name-form" onSubmit={saveName} noValidate className="space-y-4">
         <Field
           label="Full name"
           labelVisible
@@ -182,9 +181,6 @@ function AccountDetails({ user }: { user: Account }) {
           autoComplete="name"
         />
         <Field label="Email" labelVisible type="email" value={user.email} disabled readOnly />
-        <Button type="submit" disabled={busy || name.trim() === user.name || !name.trim()}>
-          Save
-        </Button>
       </form>
 
       {accountsLoaded && !hasPassword && (
@@ -208,23 +204,28 @@ function AccountDetails({ user }: { user: Account }) {
             </div>
             <button
               type="button"
+              aria-label={editingPassword ? "Cancel changing password" : "Change password"}
               onClick={() => setEditingPassword((v) => !v)}
-              className="text-fs-14 font-medium underline underline-offset-4"
+              className="grid size-10 place-items-center rounded-full transition hover:bg-cloud"
             >
-              {editingPassword ? "Cancel" : "Edit"}
+              {editingPassword ? <X size={20} aria-hidden /> : <PencilSimple size={20} aria-hidden />}
             </button>
           </div>
           {editingPassword && (
             <form onSubmit={savePassword} noValidate className="mt-4 space-y-4">
               <Field label="Current password" {...passV.props("current")} name="current" type="password" placeholder="Current password" autoComplete="current-password" />
               <Field label="New password" {...passV.props("next")} name="next" type="password" placeholder="New password (8+ characters)" autoComplete="new-password" />
-              <Button type="submit" disabled={busy}>
+              <Button type="submit" disabled={busy} className="w-full md:w-auto">
                 Update Password
               </Button>
             </form>
           )}
         </div>
       )}
+
+      <Button type="submit" form="name-form" disabled={busy || !nameChanged} className="w-full md:w-auto">
+        Save
+      </Button>
 
       {msg && (
         <p role="status" className={cn("text-fs-14 font-medium", msg.ok ? "text-success" : "text-sale")}>

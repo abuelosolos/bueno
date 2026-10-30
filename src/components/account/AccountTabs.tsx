@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { OrdersPanel, type OrderRow } from "@/components/account/OrdersPanel";
 import type { SavedAddress } from "@/lib/addresses";
 import { SettingsPanel } from "@/components/account/SettingsPanel";
@@ -23,6 +23,15 @@ export function AccountTabs({
   initialSection?: string;
 }) {
   const [tab, setTab] = useState<(typeof TABS)[number]>(initialTab === "settings" ? "settings" : "orders");
+
+  // Phones: the Settings tab is an app-like screen, so the site footer is hidden there (see globals.css).
+  useEffect(() => {
+    if (tab !== "settings") return;
+    document.body.dataset.hideFooterMobile = "";
+    return () => {
+      delete document.body.dataset.hideFooterMobile;
+    };
+  }, [tab]);
 
   return (
     <div>
