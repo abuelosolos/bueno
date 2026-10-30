@@ -11,9 +11,9 @@ export function LogoMark({ className }: { className?: string }) {
   );
 }
 
-/** Store logo: the artwork in `public/XBKLogo.svg` (black triangle, white XBK lettering). */
+/** Store logo: the XBK brush wordmark in `public/XBKWordmark.png` (black lettering, transparent background, 1200×522). */
 export function Logo({ className }: { className?: string }) {
-  // plain <img>: next/image won't optimise SVG, and the file is already the final artwork
+  // plain <img>: the file is already the final artwork at display size
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src="/XBKLogo.svg" alt="XBK" width={1254} height={1254} className={cn("h-auto", className)} />;
+  return <img src="/XBKWordmark.png" alt="XBK" width={1200} height={522} className={cn("h-auto", className)} />;
 }

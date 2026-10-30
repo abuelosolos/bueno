@@ -10,6 +10,13 @@ export const STOCK_STATUS_LABEL: Record<StockStatus, string> = { out: "Sold out"
 
 /** Reasons an admin can pick; `sale` and `initial` are written by the system only. */
 export const ADMIN_REASONS = ["restock", "correction", "damaged", "return"] as const;
+/** Which way each admin reason moves stock; "either" lets the admin choose (corrections). */
+export const REASON_DIRECTION: Record<(typeof ADMIN_REASONS)[number], "+" | "-" | "either"> = {
+  restock: "+",
+  return: "+",
+  damaged: "-",
+  correction: "either",
+};
 export const REASON_LABEL: Record<string, string> = {
   restock: "Restock",
   correction: "Correction",
@@ -19,16 +26,22 @@ export const REASON_LABEL: Record<string, string> = {
   initial: "Opening stock",
 };
 
-export const stockAdjustSchema = z.object({
-  sign: z.enum(["+", "-"], { errorMap: () => ({ message: "Use the + or − button." }) }),
-  amount: z.coerce
-    .number({ invalid_type_error: "Enter a whole number." })
-    .int("Enter a whole number.")
-    .min(1, "Enter an amount above zero.")
-    .max(MAX_STOCK, "That amount is too large."),
-  reason: z.enum(ADMIN_REASONS, { errorMap: () => ({ message: "Choose a reason." }) }),
-  note: z.string().trim().max(200, "Keep the note under 200 characters.").optional(),
-});
+export const stockAdjustSchema = z
+  .object({
+    sign: z.enum(["+", "-"], { errorMap: () => ({ message: "Use the + or − button." }) }),
+    amount: z.coerce
+      .number({ invalid_type_error: "Enter a whole number." })
+      .int("Enter a whole number.")
+      .min(1, "Enter an amount above zero.")
+      .max(MAX_STOCK, "That amount is too large."),
+    reason: z.enum(ADMIN_REASONS, { errorMap: () => ({ message: "Choose a reason." }) }),
+  })
+  .superRefine((v, ctx) => {
+    const dir = REASON_DIRECTION[v.reason];
+    if (dir !== "either" && dir !== v.sign) {
+      ctx.addIssue({ code: "custom", path: ["sign"], message: `${REASON_LABEL[v.reason]} can only ${dir === "+" ? "add" : "remove"} stock.` });
+    }
+  });
 
 /** Total requested quantity per product (one product can appear in several size lines). */
 export function sumQtyByProduct(items: { productId: string; qty: number }[]) {

@@ -29,9 +29,15 @@ describe("stockAdjustSchema", () => {
     expect(stockAdjustSchema.safeParse({ ...ok, reason: "sale" }).success).toBe(false);
     expect(stockAdjustSchema.safeParse({ ...ok, reason: "initial" }).success).toBe(false);
   });
-  it("limits the note to 200 characters", () => {
-    expect(stockAdjustSchema.safeParse({ ...ok, note: "x".repeat(201) }).success).toBe(false);
-    expect(stockAdjustSchema.safeParse({ ...ok, note: "x".repeat(200) }).success).toBe(true);
+  it("fixes the direction for restock, return and damaged", () => {
+    expect(stockAdjustSchema.safeParse({ ...ok, reason: "return" }).success).toBe(true);
+    expect(stockAdjustSchema.safeParse({ ...ok, sign: "-" }).success).toBe(false);
+    expect(stockAdjustSchema.safeParse({ ...ok, reason: "damaged" }).success).toBe(false);
+    expect(stockAdjustSchema.safeParse({ ...ok, reason: "damaged", sign: "-" }).success).toBe(true);
+  });
+  it("lets corrections go either way", () => {
+    expect(stockAdjustSchema.safeParse({ ...ok, reason: "correction", sign: "+" }).success).toBe(true);
+    expect(stockAdjustSchema.safeParse({ ...ok, reason: "correction", sign: "-" }).success).toBe(true);
   });
 });
 

@@ -1,10 +1,11 @@
-import { and, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
+import Image from "next/image";
 import Link from "next/link";
 import { StatusPill } from "@/components/account/StatusPill";
-import { Card, DataTable, EmptyState, FilterTabs, ListCard, Notice, PageHeader, Pagination, ResponsiveTable, Toolbar, td } from "@/components/admin/ui/layout";
+import { Card, EmptyState, FilterTabs, Notice, PageHeader, Pagination, Toolbar } from "@/components/admin/ui/layout";
 import { Pill } from "@/components/account/StatusPill";
 import { getDb, hasDb } from "@/db";
-import { orders, orderStatus } from "@/db/schema";
+import { orderItems, orders, orderStatus, products } from "@/db/schema";
 import { expireStalePending } from "@/lib/orders";
 import { requireAdmin } from "@/lib/session";
 import { formatNaira } from "@/lib/utils";
@@ -22,6 +23,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
   const page = Math.max(1, Number.parseInt(sp.page ?? "1", 10) || 1);
 
   let rows: (typeof orders.$inferSelect)[] = [];
+  const itemsByOrder = new Map<string, { id: string; name: string; size: string; color: string; qty: number; image: string | undefined }[]>();
   let total = 0;
   const counts: Record<string, number> = {};
 
@@ -39,6 +41,18 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
       db.select({ status: orders.status, n: sql<number>`count(*)::int` }).from(orders).where(search).groupBy(orders.status),
     ]);
     rows = list;
+    if (list.length > 0) {
+      const items = await db
+        .select({ id: orderItems.id, orderId: orderItems.orderId, name: orderItems.name, size: orderItems.size, color: orderItems.color, qty: orderItems.qty, images: products.images })
+        .from(orderItems)
+        .innerJoin(products, eq(products.id, orderItems.productId))
+        .where(inArray(orderItems.orderId, list.map((o) => o.id)));
+      for (const { orderId, images, ...it } of items) {
+        const arr = itemsByOrder.get(orderId) ?? [];
+        arr.push({ ...it, image: images[0] });
+        itemsByOrder.set(orderId, arr);
+      }
+    }
     total = n;
     for (const g of grouped) counts[g.status] = g.n;
   }
@@ -64,44 +78,43 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
         {rows.length === 0 ? (
           <EmptyState title={q ? "No orders match your search" : "No orders here"} body={q ? "Try a different reference, email or name." : "Orders appear as customers check out."} />
         ) : (
-          <ResponsiveTable
-            cards={rows.map((o) => (
-              <ListCard key={o.id} href={`/admin/orders/${o.id}`}>
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium">{o.reference.slice(-8).toUpperCase()}</p>
-                  <p className="truncate text-fs-14">{o.shipping.fullName}</p>
-                  <p className="text-fs-14 text-mute">
-                    {o.createdAt.toLocaleDateString("en-NG", { day: "numeric", month: "short" })} · {o.shipping.state}
-                  </p>
-                </div>
-                <div className="flex shrink-0 flex-col items-end gap-1">
-                  <span className="text-fs-14 font-medium tabular-nums">{formatNaira(o.totalKobo)}</span>
-                  <StatusPill status={o.status} />
-                  {o.stockShortfall && <Pill tone="outline">Oversold</Pill>}
-                </div>
-              </ListCard>
-            ))}
-          >
-          <DataTable head={[{ label: "Order" }, { label: "Date" }, { label: "Customer" }, { label: "State" }, { label: "Total", align: "right" }, { label: "Status" }]}>
+          <ul className="divide-y divide-hairline-soft">
             {rows.map((o) => (
-              <tr key={o.id} className="transition hover:bg-cloud">
-                <td className={`${td} font-medium`}>
-                  <Link href={`/admin/orders/${o.id}`} className="underline underline-offset-4">
-                    {o.reference.slice(-8).toUpperCase()}
-                  </Link>
-                </td>
-                <td className={`${td} whitespace-nowrap text-mute`}>{o.createdAt.toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" })}</td>
-                <td className={`${td} break-words`}>{o.shipping.fullName}<br /><span className="text-mute">{o.email}</span></td>
-                <td className={td}>{o.shipping.state}</td>
-                <td className={`${td} text-right tabular-nums`}>{formatNaira(o.totalKobo)}</td>
-                <td className={`${td} whitespace-nowrap`}>
-                  <StatusPill status={o.status} />
-                  {o.stockShortfall && <Pill tone="outline" className="ml-2">Oversold</Pill>}
-                </td>
-              </tr>
+              <li key={o.id}>
+                <Link href={`/admin/orders/${o.id}`} className="flex flex-col gap-3 px-4 py-3 transition hover:bg-cloud md:flex-row md:items-center md:gap-6">
+                  <ul className="min-w-0 flex-1 space-y-2">
+                    {(itemsByOrder.get(o.id) ?? []).map((i) => (
+                      <li key={i.id} className="flex items-center gap-3">
+                        <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-cloud">
+                          {i.image && <Image src={i.image} alt="" fill sizes="56px" className="object-cover" />}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="truncate font-medium">{i.name}</p>
+                          <p className="truncate text-fs-14 text-mute">
+                            {[i.size && `Size ${i.size}`, i.color, `Qty ${i.qty}`].filter(Boolean).join(" · ")}
+                          </p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="flex items-center justify-between gap-4 md:w-72 md:shrink-0">
+                    <div className="min-w-0 text-fs-14">
+                      <p className="font-medium">{o.reference.slice(-8).toUpperCase()}</p>
+                      <p className="truncate">{o.shipping.fullName}</p>
+                      <p className="text-mute">
+                        {o.createdAt.toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" })} · {o.shipping.state}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 flex-col items-end gap-1">
+                      <span className="text-fs-14 font-medium tabular-nums">{formatNaira(o.totalKobo)}</span>
+                      <StatusPill status={o.status} />
+                      {o.stockShortfall && <Pill tone="outline">Oversold</Pill>}
+                    </div>
+                  </div>
+                </Link>
+              </li>
             ))}
-          </DataTable>
-          </ResponsiveTable>
+          </ul>
         )}
         <Pagination page={page} pages={Math.ceil(total / PAGE_SIZE)} href={(p) => href({ page: p })} />
       </Card>

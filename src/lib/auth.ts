@@ -4,6 +4,9 @@ import { nextCookies } from "better-auth/next-js";
 import { eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { isAdminEmail, sendAuthEmail } from "./email";
+import { phone as phoneRule } from "./validation";
+import { deleteBlobs } from "./uploads";
+import { isAvatarUrl } from "./uploads-config";
 
 const DAY = 60 * 60 * 24;
 
@@ -64,6 +67,7 @@ function createAuth() {
       deleteUser: { enabled: true },
       additionalFields: {
         role: { type: "string", defaultValue: "customer", input: false },
+        phone: { type: "string", required: false },
       },
     },
     databaseHooks: {
@@ -76,6 +80,17 @@ function createAuth() {
               role: user.emailVerified && isAdminEmail(user.email) ? "admin" : "customer",
             },
           }),
+        },
+        update: {
+          // Profile photos come from our own Blob uploads; refuse any other URL a client tries to set.
+          before: async (data, ctx) => {
+            if (typeof data.phone === "string" && data.phone !== "" && !phoneRule.safeParse(data.phone).success) return false;
+            if (!("image" in data)) return;
+            const sessionUser = ctx?.context.session?.user;
+            if (data.image != null && (!sessionUser || typeof data.image !== "string" || !isAvatarUrl(data.image, sessionUser.id))) return false;
+            // Best-effort cleanup of the replaced or removed photo.
+            if (sessionUser?.image && sessionUser.image !== data.image) await deleteBlobs([sessionUser.image]);
+          },
         },
       },
     },

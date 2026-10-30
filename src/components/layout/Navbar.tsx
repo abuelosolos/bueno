@@ -140,7 +140,7 @@ export function Navbar() {
         transition={{ duration: 0.3, ease: EASE }}
       >
         <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between px-[26px] lg:px-12">
-          <Link href="/" aria-label="XBK home" className="w-[29px] shrink-0">
+          <Link href="/" aria-label="XBK home" className="w-[36px] shrink-0">
             <Logo className="w-full" />
           </Link>
 

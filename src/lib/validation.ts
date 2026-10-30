@@ -54,3 +54,10 @@ export function fieldErrors(error: z.ZodError): Record<string, string> {
   for (const issue of error.issues) out[String(issue.path[0])] ??= issue.message;
   return out;
 }
+
+export const REVIEW_MIN = 10;
+export const REVIEW_MAX = 1000;
+export const reviewSchema = z.object({
+  rating: z.coerce.number().int("Choose a star rating.").min(1, "Choose a star rating.").max(5, "Choose a star rating."),
+  body: z.string().trim().min(REVIEW_MIN, `Write at least ${REVIEW_MIN} characters.`).max(REVIEW_MAX, `Keep it under ${REVIEW_MAX} characters.`),
+});

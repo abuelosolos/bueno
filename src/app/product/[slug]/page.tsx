@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductRow } from "@/components/home/ProductRow";
+import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import { ProductView } from "@/components/product/ProductView";
+import { getApprovedReviews } from "@/lib/reviews";
 import { getAllProducts, getProductBySlug } from "@/lib/products";
 
 // Admin actions revalidate on change; this is the backstop for anything they miss.
@@ -20,6 +22,7 @@ export default async function ProductPage({ params }: Params) {
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
+  const reviews = await getApprovedReviews(product.id);
   const related = (await getAllProducts())
     .filter((p) => p.id !== product.id && p.category === product.category)
     .slice(0, 4);
@@ -28,6 +31,9 @@ export default async function ProductPage({ params }: Params) {
     // bottom padding clears the fixed Add to Bag bar on phones; there is no footer here
     <div className="pb-28 lg:pb-20">
       <ProductView product={product} />
+      <div className="mx-auto mt-12 max-w-[1440px] px-4 lg:mt-16 lg:px-12">
+        <ReviewsSection reviews={reviews} />
+      </div>
       {related.length > 0 && (
         <section className="mx-auto mt-12 max-w-[1440px] px-4 lg:mt-20 lg:px-12">
           <h2 className="mb-6 text-fs-24 font-medium">You Might Also Like</h2>
