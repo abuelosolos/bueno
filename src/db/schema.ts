@@ -26,6 +26,7 @@ export const user = pgTable(
     email: text("email").notNull().unique(),
     emailVerified: boolean("email_verified").notNull().default(false),
     image: text("image"),
+    phone: text("phone"), // +234XXXXXXXXXX, optional profile contact
     role: text("role").notNull().default("customer"), // "customer" | "admin"
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
@@ -308,3 +309,39 @@ export const stockMovements = pgTable(
     check("stock_movements_note_len", sql`${t.note} is null or char_length(${t.note}) <= 200`),
   ],
 );
+
+/** Customer product reviews. One per user per product; `pending` until an admin approves it. */
+export const reviews = pgTable(
+  "reviews",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** The delivered order that made the user eligible. */
+    orderId: uuid("order_id").references(() => orders.id, { onDelete: "set null" }),
+    rating: integer("rating").notNull(),
+    body: text("body").notNull(),
+    status: text("status").notNull().default("pending"), // "pending" | "approved"
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    approvedAt: timestamp("approved_at"),
+  },
+  (t) => [
+    uniqueIndex("reviews_user_product_uq").on(t.userId, t.productId),
+    index("reviews_product_status_idx").on(t.productId, t.status),
+    check("reviews_rating_check", sql`${t.rating} between 1 and 5`),
+    check("reviews_body_len", sql`char_length(${t.body}) between 10 and 1000`),
+    check("reviews_status_check", sql`${t.status} in ('pending', 'approved')`),
+  ],
+);
+
+/** "Maybe later" on the review prompt: hide it for this user until `snoozedUntil`. */
+export const reviewSnoozes = pgTable("review_snoozes", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  snoozedUntil: timestamp("snoozed_until").notNull(),
+});

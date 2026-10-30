@@ -15,7 +15,6 @@ export const metadata: Metadata = { title: "Account" };
 export const dynamic = "force-dynamic";
 
 const date = (d: Date) => d.toLocaleDateString("en-NG", { dateStyle: "medium" });
-const memberSince = (d: Date) => d.toLocaleDateString("en-NG", { month: "long", year: "numeric" });
 
 export default async function AccountPage({ searchParams }: { searchParams: Promise<{ tab?: string; section?: string }> }) {
   const { tab, section } = await searchParams;
@@ -53,39 +52,16 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   });
   const suggestions = (await getAllProducts()).slice(0, 8);
 
-  const initials = session.user.name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]!.toUpperCase())
-    .join("");
-
   return (
-    <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-8 md:px-8 md:pt-12 lg:px-12 lg:pb-24 lg:pt-16">
-      <header className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-        <div className="flex items-center gap-4 md:gap-6">
-          <div
-            aria-hidden
-            className="grid size-16 shrink-0 place-items-center rounded-full bg-hairline-soft text-fs-24 font-medium md:size-24 md:text-fs-32"
-          >
-            {initials || "X"}
-          </div>
-          <div className="min-w-0">
-            <h1 className="truncate text-fs-32 font-medium leading-tight">{session.user.name}</h1>
-            <p className="text-fs-14 text-mute md:text-fs-16">XBK Member Since {memberSince(session.user.createdAt)}</p>
-          </div>
-        </div>
-      </header>
-
-      <div className="mt-12 lg:mt-16">
+    <div>
+      <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-8 md:px-8 md:pt-12 lg:px-12 lg:pb-24 lg:pt-16">
         <AccountTabs
           orders={rows}
-          user={{ name: session.user.name, email: session.user.email }}
+          user={{ name: session.user.name, email: session.user.email, image: session.user.image ?? null, phone: session.user.phone ?? "" }}
           addresses={addresses}
           initialTab={tab}
           initialSection={section}
         />
-      </div>
 
       {suggestions.length > 0 && (
         <div className="mt-12 hidden md:block lg:mt-16">
@@ -98,6 +74,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           </ScrollRow>
         </div>
       )}
+      </div>
     </div>
   );
 }

@@ -17,6 +17,7 @@ export function PhoneField({
   onBlur,
   name = "phone",
   labelVisible,
+  filled,
 }: {
   value: string;
   onValueChange: (full: string) => void;
@@ -24,6 +25,8 @@ export function PhoneField({
   onBlur?: () => void;
   name?: string;
   labelVisible?: boolean;
+  /** Light grey fill, no border (matches Field `filled`). */
+  filled?: boolean;
 }) {
   const errorId = useId();
   const digits = value.replace(PHONE_PREFIX, "");
@@ -35,10 +38,11 @@ export function PhoneField({
         <div
           className={cn(
             "flex h-12 w-full overflow-hidden rounded-field border border-hairline bg-white transition focus-within:border-ink focus-within:ring-2 focus-within:ring-ink",
+            filled && "border-transparent bg-cloud",
             error && "border-sale",
           )}
         >
-          <span className="flex shrink-0 items-center gap-2 border-r border-hairline bg-cloud pl-4 pr-3 text-fs-16 text-ink">
+          <span className={cn("flex shrink-0 items-center gap-2 border-r pl-4 pr-3 text-fs-16 text-ink", filled ? "border-black/10" : "border-hairline bg-cloud")}>
             <NigeriaFlag />
             {PHONE_PREFIX}
           </span>

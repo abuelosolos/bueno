@@ -5,7 +5,7 @@ import { Logo } from "@/components/brand/Logo";
 export function AuthHeader({ title, subtitle, hideTitle }: { title: string; subtitle: string; hideTitle?: boolean }) {
   return (
     <header className="mb-6 text-center">
-      <Link href="/" aria-label="XBK home" className="mx-auto mb-5 block w-10">
+      <Link href="/" aria-label="XBK home" className="mx-auto mb-5 block w-[58px]">
         <Logo className="w-full" />
       </Link>
       <h1 className={hideTitle ? "sr-only" : "mb-1 text-fs-20 font-medium leading-tight"}>{title}</h1>

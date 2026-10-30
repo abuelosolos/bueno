@@ -17,13 +17,12 @@ export async function adjustStock(id: string, _prev: StockState, formData: FormD
     sign: formData.get("sign"),
     amount: formData.get("amount"),
     reason: formData.get("reason"),
-    note: String(formData.get("note") ?? "") || undefined,
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check the details." };
 
-  const { sign, amount, reason, note } = parsed.data;
+  const { sign, amount, reason } = parsed.data;
   const delta = sign === "-" ? -amount : amount;
-  const row = await adjustStockBy(id, delta, { reason, actorId: user.id, note: note ?? null });
+  const row = await adjustStockBy(id, delta, { reason, actorId: user.id, note: null });
   if (!row) {
     const current = await getProductStock(id);
     if (current === null) return { error: "Product not found." };

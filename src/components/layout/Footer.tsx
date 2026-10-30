@@ -40,7 +40,7 @@ export function Footer() {
       {/* link columns and newsletter share one row on lg+; on tablet the newsletter sits above the columns */}
       <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-4 pb-6 pt-10 md:px-8 lg:flex-row lg:items-start lg:justify-between lg:gap-8 lg:px-12 xl:gap-12">
         <div className="hidden md:order-0 md:block lg:w-[220px] lg:shrink-0">
-          <Link href="/" aria-label="XBK home" className="block w-16">
+          <Link href="/" aria-label="XBK home" className="block w-[67px]">
             <Logo className="w-full" />
           </Link>
           <p className="mt-3 max-w-[260px] text-fs-14 text-mute">Footwear, clothing and accessories in black and white.</p>

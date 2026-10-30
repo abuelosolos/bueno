@@ -5,6 +5,7 @@ import { galleryFor } from "@/lib/colors";
 import { AnimatePresence, motion, useAnimationControls } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { FramedImage } from "@/components/product/FramedImage";
+import { SizeSlider } from "@/components/product/SizeSlider";
 import { Button } from "@/components/ui/Button";
 import { Disclosure } from "@/components/ui/Disclosure";
 import { EASE } from "@/lib/motion";
@@ -189,25 +190,7 @@ export function ProductView({ product }: { product: Product }) {
         )}
 
         {!onlySize && <motion.div ref={sizeRef} animate={shake} className="mt-8 scroll-mt-24">
-          <div className="mb-3 flex items-center justify-between">
-            <p className={cn("text-fs-16 font-medium", error && "text-sale")}>{error ? "Please select a size" : "Select Size"}</p>
-          </div>
-          <div className="grid grid-cols-4 gap-2">
-            {product.sizes.map((s) => (
-              <button
-                key={s}
-                type="button"
-                aria-pressed={size === s}
-                onClick={() => { setSize(s); setError(false); }}
-                className={cn(
-                  "h-12 rounded-pill border text-fs-16 font-medium transition active:scale-95",
-                  size === s ? "border-ink bg-ink text-white" : error ? "border-sale" : "border-hairline hover:border-ink",
-                )}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
+          <SizeSlider sizes={product.sizes} value={size} error={error} onChange={(v) => { setSize(v); setError(false); }} />
         </motion.div>}
 
         <div ref={ctaRef} className="mt-6 flex flex-col gap-3">
@@ -224,7 +207,6 @@ export function ProductView({ product }: { product: Product }) {
 
         <div className="mt-10 border-t border-hairline">
           <Disclosure title="Shipping &amp; Returns"><p>Delivery and returns details will be confirmed at checkout.</p></Disclosure>
-          <Disclosure title="Reviews (0)"><p>No reviews yet.</p></Disclosure>
         </div>
       </div>
 
@@ -235,9 +217,9 @@ export function ProductView({ product }: { product: Product }) {
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={{ duration: 0.3, ease: EASE }}
-            className="fixed inset-x-0 bottom-0 z-30 border-t border-hairline bg-white px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] lg:hidden"
+            className="fixed inset-x-0 bottom-0 z-30 lg:hidden"
           >
-            <Button size="lg" disabled={soldOut} onClick={addToBag} className="w-full">
+            <Button size="lg" disabled={soldOut} onClick={addToBag} className="raised-noglow h-[calc(3.5rem+env(safe-area-inset-bottom))] w-full rounded-none pb-[env(safe-area-inset-bottom)]">
               {soldOut ? "Sold Out" : added ? "Added to Bag" : size ? `Add to Bag · ${size}` : "Add to Bag"}
             </Button>
           </motion.div>

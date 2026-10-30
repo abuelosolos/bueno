@@ -1,7 +1,9 @@
 "use client";
 
+import { PencilSimple, Trash } from "@phosphor-icons/react";
 import { useState, useTransition } from "react";
 import { addAddress, deleteAddress, setDefaultAddress, updateAddress } from "@/app/account/address-actions";
+import { ConfirmDialog } from "@/components/admin/ui/ConfirmDialog";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { PhoneField } from "@/components/ui/PhoneField";
@@ -67,19 +69,33 @@ export function AddressesSection({ addresses }: { addresses: SavedAddress[] }) {
                   {a.postalCode && ` ${a.postalCode}`}
                 </p>
                 <p className="text-mute">{formatPhone(a.phone)}</p>
-                <div className="mt-3 flex gap-4">
-                  <button type="button" onClick={() => setEditing(a)} className="font-medium underline underline-offset-4">
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    disabled={pending}
-                    onClick={() => run(() => deleteAddress(a.id))}
-                    className="font-medium text-mute underline underline-offset-4 hover:text-ink"
-                  >
-                    Delete
-                  </button>
-                </div>
+              </div>
+              <div className="flex shrink-0 flex-col">
+                <ConfirmDialog
+                  title="Delete this address?"
+                  body={`${a.address}, ${a.city}, ${a.state} will be removed from your saved addresses.`}
+                  confirmLabel="Delete"
+                  onConfirm={() => run(() => deleteAddress(a.id))}
+                  trigger={(open) => (
+                    <button
+                      type="button"
+                      aria-label={`Delete address for ${a.fullName}`}
+                      disabled={pending}
+                      onClick={open}
+                      className="grid size-10 place-items-center rounded-full transition hover:bg-cloud disabled:opacity-50"
+                    >
+                      <Trash size={20} aria-hidden />
+                    </button>
+                  )}
+                />
+                <button
+                  type="button"
+                  aria-label={`Edit address for ${a.fullName}`}
+                  onClick={() => setEditing(a)}
+                  className="grid size-10 place-items-center rounded-full transition hover:bg-cloud"
+                >
+                  <PencilSimple size={20} aria-hidden />
+                </button>
               </div>
             </li>
           ))}

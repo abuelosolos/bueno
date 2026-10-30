@@ -12,6 +12,12 @@ export const isBlobUrl = (value: string) => {
   }
 };
 
+/** Avatars are uploaded under avatars/<userId>/, so a user can only point their profile at their own folder. */
+export const avatarPrefix = (userId: string) => `avatars/${userId}/`;
+
+export const isAvatarUrl = (value: string, userId: string) =>
+  isBlobUrl(value) && new URL(value).pathname.startsWith(`/${avatarPrefix(userId)}`);
+
 /** Problem with a chosen file, or undefined when it can be uploaded. */
 export function photoFileProblem(f: { name: string; type: string; size: number }) {
   if (!PHOTO_TYPES.includes(f.type)) return `${f.name}: use a JPEG, PNG or WebP image.`;

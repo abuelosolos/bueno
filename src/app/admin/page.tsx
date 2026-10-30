@@ -1,9 +1,10 @@
-import { desc, sql } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
+import Image from "next/image";
 import Link from "next/link";
 import { StatusPill } from "@/components/account/StatusPill";
-import { Card, DataTable, EmptyState, ListCard, Notice, PageHeader, ResponsiveTable, td } from "@/components/admin/ui/layout";
+import { Card, EmptyState, Notice, PageHeader } from "@/components/admin/ui/layout";
 import { getDb, hasDb } from "@/db";
-import { orders } from "@/db/schema";
+import { orderItems, orders, products } from "@/db/schema";
 import { expireStalePending } from "@/lib/orders";
 import { getInventory } from "@/lib/products";
 import { requireAdmin } from "@/lib/session";
@@ -16,7 +17,17 @@ export default async function AdminDashboard() {
   await requireAdmin("/admin");
   let stats = { revenue: 0, orders: 0, paid: 0, pending: 0, oversold: 0 };
   let inventory: Awaited<ReturnType<typeof getInventory>> = [];
-  let latest: (typeof orders.$inferSelect)[] = [];
+  let latest: {
+    id: string;
+    orderId: string;
+    name: string;
+    size: string;
+    color: string;
+    qty: number;
+    unitPriceKobo: number;
+    image: string | undefined;
+    status: (typeof orders.$inferSelect)["status"];
+  }[] = [];
 
   if (hasDb()) {
     await expireStalePending();
@@ -32,11 +43,27 @@ export default async function AdminDashboard() {
         })
         .from(orders),
       getInventory(),
-      db.select().from(orders).orderBy(desc(orders.createdAt)).limit(5),
+      db
+        .select({
+          id: orderItems.id,
+          orderId: orderItems.orderId,
+          name: orderItems.name,
+          size: orderItems.size,
+          color: orderItems.color,
+          qty: orderItems.qty,
+          unitPriceKobo: orderItems.unitPriceKobo,
+          images: products.images,
+          status: orders.status,
+        })
+        .from(orderItems)
+        .innerJoin(orders, eq(orders.id, orderItems.orderId))
+        .innerJoin(products, eq(products.id, orderItems.productId))
+        .orderBy(desc(orders.createdAt))
+        .limit(6),
     ]);
     stats = { revenue: o.revenue, orders: o.orders, paid: o.paid, pending: o.pending, oversold: o.oversold };
     inventory = inv;
-    latest = recent;
+    latest = recent.map(({ images, ...r }) => ({ ...r, image: images[0] }));
   }
 
   const low = inventory.filter((p) => stockStatus(p.stock) === "low" && !p.archived).length;
@@ -88,37 +115,31 @@ export default async function AdminDashboard() {
           )}
         </Card>
 
-        <Card title="Latest orders" flush actions={<Link href="/admin/orders" className="text-fs-14 font-medium underline underline-offset-4">View all</Link>}>
+        <Card title="Latest items" flush actions={<Link href="/admin/orders" className="text-fs-14 font-medium underline underline-offset-4">View all orders</Link>}>
           {latest.length === 0 ? (
-            <EmptyState title="No orders yet" body="Orders appear here as soon as customers check out." />
+            <EmptyState title="No items yet" body="Items appear here as soon as customers check out." />
           ) : (
-            <ResponsiveTable
-              cards={latest.map((o) => (
-                <ListCard key={o.id} href={`/admin/orders/${o.id}`}>
-                  <div className="min-w-0 flex-1">
-                    <p className="font-medium">{o.reference.slice(-8).toUpperCase()}</p>
-                    <p className="truncate text-fs-14 text-mute">{o.shipping.fullName}</p>
-                  </div>
-                  <div className="flex shrink-0 flex-col items-end gap-1">
-                    <span className="text-fs-14 font-medium tabular-nums">{formatNaira(o.totalKobo)}</span>
-                    <StatusPill status={o.status} />
-                  </div>
-                </ListCard>
+            <ul className="divide-y divide-hairline-soft">
+              {latest.map((i) => (
+                <li key={i.id}>
+                  <Link href={`/admin/orders/${i.orderId}`} className="flex items-center gap-3 px-4 py-3 transition hover:bg-cloud">
+                    <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-cloud">
+                      {i.image && <Image src={i.image} alt="" fill sizes="56px" className="object-cover" />}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-medium">{i.name}</p>
+                      <p className="truncate text-fs-14 text-mute">
+                        {[i.size && `Size ${i.size}`, i.color, `Qty ${i.qty}`].filter(Boolean).join(" · ")}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 flex-col items-end gap-1">
+                      <span className="text-fs-14 font-medium tabular-nums">{formatNaira(i.unitPriceKobo * i.qty)}</span>
+                      <StatusPill status={i.status} />
+                    </div>
+                  </Link>
+                </li>
               ))}
-            >
-            <DataTable head={[{ label: "Order" }, { label: "Customer" }, { label: "Total", align: "right" }, { label: "Status" }]}>
-              {latest.map((o) => (
-                <tr key={o.id} className="transition hover:bg-cloud">
-                  <td className={`${td} font-medium`}>
-                    <Link href={`/admin/orders/${o.id}`} className="underline underline-offset-4">{o.reference.slice(-8).toUpperCase()}</Link>
-                  </td>
-                  <td className={td}>{o.shipping.fullName}</td>
-                  <td className={`${td} text-right tabular-nums`}>{formatNaira(o.totalKobo)}</td>
-                  <td className={td}><StatusPill status={o.status} /></td>
-                </tr>
-              ))}
-            </DataTable>
-            </ResponsiveTable>
+            </ul>
           )}
         </Card>
       </div>
