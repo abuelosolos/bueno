@@ -20,6 +20,7 @@ const MORE = [
   { href: "/admin/shipping", label: "Shipping" },
   { href: "/admin/newsletter", label: "Newsletter" },
   { href: "/admin/emails", label: "Emails" },
+  { href: "/admin/users", label: "Users" },
   { href: "/", label: "Back to shop" },
 ];
 

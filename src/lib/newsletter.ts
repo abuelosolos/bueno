@@ -3,7 +3,12 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 /** Remembers on this browser that someone subscribed. A flag only, never the address. */
 export const NEWSLETTER_COOKIE = "xbk_nl";
 
-const secret = () => process.env.BETTER_AUTH_SECRET ?? "dev-only-secret";
+const secret = () => {
+  const s = process.env.BETTER_AUTH_SECRET;
+  if (s) return s;
+  if (process.env.NODE_ENV === "production") throw new Error("BETTER_AUTH_SECRET is required");
+  return "dev-only-secret";
+};
 
 export const unsubscribeToken = (email: string) => createHmac("sha256", secret()).update(email.toLowerCase()).digest("hex");
 
@@ -14,7 +19,8 @@ export function validUnsubscribeToken(email: string, token: string) {
 }
 
 export function unsubscribeUrl(email: string) {
-  const base = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
+  const base = process.env.BETTER_AUTH_URL ?? (process.env.NODE_ENV === "production" ? undefined : "http://localhost:3000");
+  if (!base) throw new Error("BETTER_AUTH_URL is required");
   return `${base}/unsubscribe?e=${encodeURIComponent(email)}&t=${unsubscribeToken(email)}`;
 }
 

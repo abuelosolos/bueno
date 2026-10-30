@@ -26,4 +26,4 @@ export function nairaToKobo(naira: string): number {
 export const formatNaira = (kobo: number) => naira.format(kobo / 100);
 
 export const safeNext = (next: string | null | undefined, fallback = "/") =>
-  next && next.startsWith("/") && !next.startsWith("//") ? next : fallback;
+  next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : fallback;

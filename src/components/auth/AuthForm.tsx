@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Envelope, Lock, User } from "@phosphor-icons/react";
 import { authClient } from "@/lib/auth-client";
+import { lastPath } from "@/lib/return-path";
 import { useFieldErrors } from "@/lib/use-field-errors";
 import { safeNext } from "@/lib/utils";
 import { email as emailRule, fullName, newPassword } from "@/lib/validation";
@@ -29,7 +30,8 @@ const oauthMessage = (code: string | null) => (code ? (OAUTH_ERRORS[code] ?? "Go
 export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const router = useRouter();
   const params = useSearchParams();
-  const next = safeNext(params.get("next"), "/account");
+  // Explicit ?next wins (e.g. bounced from /checkout); otherwise back to the page they came from, else home.
+  const next = safeNext(params.get("next"), safeNext(lastPath(), "/"));
   const [error, setError] = useState<string | null>(oauthMessage(params.get("error")));
   const [loading, setLoading] = useState(false);
   const signUp = mode === "sign-up";

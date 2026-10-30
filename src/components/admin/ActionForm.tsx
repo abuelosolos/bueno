@@ -1,9 +1,10 @@
 "use client";
 
 import { useActionState, useRef, type ReactNode } from "react";
-import type { CategoryState } from "@/app/admin/categories/actions";
 import { ConfirmDialog } from "@/components/admin/ui/ConfirmDialog";
 import { Button } from "@/components/ui/Button";
+
+type CategoryState = { ok?: boolean; error?: string };
 
 /** A small inline form around a server action that returns `{ ok?, error? }`. `confirmText` opens an in-app dialog first. */
 export function ActionForm({

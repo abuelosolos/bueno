@@ -27,6 +27,7 @@ const GROUPS = [
     links: [
       { href: "/admin/newsletter", label: "Newsletter" },
       { href: "/admin/emails", label: "Emails" },
+      { href: "/admin/users", label: "Users" },
     ],
   },
 ];
