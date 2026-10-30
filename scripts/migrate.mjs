@@ -18,6 +18,7 @@ if (build && process.env.VERCEL_ENV !== "production" && process.env.MIGRATE_ON_B
   process.exit(0);
 }
 
+// drizzle.config.ts prefers DATABASE_URL_UNPOOLED (direct Neon connection); pooled PgBouncer URLs can break DDL.
 const result = spawnSync("npx", ["drizzle-kit", "migrate"], { encoding: "utf8", env: process.env });
 const clean = (t = "") => t.replace(/\x1b\[[0-9;]*[A-Za-z]/g, "").replace(/\[[⠁-⣿]\] applying migrations\.\.\./g, "").trim();
 if (result.status === 0) {

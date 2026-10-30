@@ -103,7 +103,7 @@ export async function POST(request: Request) {
     })),
   );
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? new URL(request.url).origin;
+  const appUrl = process.env.APP_URL ?? new URL(request.url).origin;
   try {
     const tx = await initializeTransaction({
       email: session.user.email,

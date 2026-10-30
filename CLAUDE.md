@@ -10,7 +10,7 @@ Next.js 15 (App Router) · TypeScript · Tailwind CSS v4 · Neon Postgres via Dr
 - `npm run typecheck` — `tsc --noEmit` · `npm run verify` — typecheck + admin guards + unit tests (run before committing) · `npm run test:stock` — concurrency checks, needs `TEST_DATABASE_URL` (a disposable Neon branch)
 - `npm run build` — production build
 - `npm run db:generate` — migration files · `db:migrate` — apply them · `db:seed` — load categories + demo products
-- Env: copy `.env.example` → `.env.local`. Never create or commit real env files.
+- Env: copy `.env.example` → `.env.local` (`DATABASE_URL_UNPOOLED`, the direct Neon string, is used for migrations; `APP_URL` is the Paystack return origin). Never create or commit real env files.
 - Google sign-in: Web OAuth client with redirect URIs `{BETTER_AUTH_URL}/api/auth/callback/google` (localhost and production); on the host set `GOOGLE_CLIENT_ID/SECRET`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (real origin) and `BETTER_AUTH_TRUSTED_ORIGINS` for extra domains. Linking stays on defaults (verified email only); never add `trustedProviders` or `allowDifferentEmails`.
 - Catalogue changes go through `lib/revalidate.ts` `revalidateCatalogue`; cached pages also carry `revalidate = 300`.
 - Setup checklist: fill every var in `.env.example`; `db:migrate`; sign up with an email in `ADMIN_EMAILS` to get the admin role (set only at sign-up); use Paystack **test** keys until launch (the success page settles orders locally, the webhook `{APP_URL}/api/paystack/webhook` only matters once deployed); `BLOB_READ_WRITE_TOKEN` enables admin photo uploads (the browser uploads straight to Blob via `app/admin/blob-upload`; the product form submits only URLs; link a Blob store in Vercel) and `RESEND_API_KEY` + `EMAIL_FROM` enable order emails (both are skipped with a warning when unset).
@@ -40,7 +40,7 @@ src/
 - Keep the catalogue simple: stock is one integer per product. No variants, warehouses, wishlists or reviews yet.
 - Never trust client prices: `api/checkout` re-reads products from the DB. Payment is only marked paid after server-side Paystack verification (`lib/orders.ts`), shared by webhook and success page.
 - Middleware is optimistic only. Real auth lives in `lib/session.ts`; every admin page/action must go through `requireAdmin()`.
-- Admin role is granted when the email is in `ADMIN_EMAILS` and verified (Google sign-in, or after the email link); never from client input.
+- Admin role is granted when the email is in `ADMIN_EMAILS` and verified (Google sign-in, or after the email link); never from client input. After that, admins promote/demote others at /admin/users (`admin/users/actions.ts`: no self-demotion, the last admin can't be removed).
 - Without `DATABASE_URL` the storefront serves `db/mock-products.ts` so UI work needs no database.
 - Design: black/white/`#f5f5f5` only; pill (30px) buttons; flat cards (no shadows); filled buttons use the `raised-dark` / `raised-light` utilities in `globals.css`; 8px spacing grid; 96px uppercase campaign headline used only for hero lockups; sale red only on prices, failed-status pills and field validation messages; success green only on paid/shipped-status pills (`StatusPill`). Shared easing: `lib/motion.ts` `EASE`.
 - Inputs: build forms with `components/ui/Field` / `PhoneField` (Nigerian `+234` phone) and the shared Zod rules in `lib/validation.ts`; per-field errors show as small bubbles via `lib/use-field-errors`. Phones are stored as `+234XXXXXXXXXX`.

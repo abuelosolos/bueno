@@ -104,7 +104,7 @@ export function CheckoutForm({
   }
 
   return (
-    <div className="mx-auto grid max-w-[1100px] gap-12 px-4 pt-10 lg:grid-cols-[1fr_340px] lg:px-12">
+    <div className="mx-auto grid max-w-[1100px] gap-12 px-4 pb-24 pt-10 lg:grid-cols-[1fr_340px] lg:px-12">
       <form onSubmit={onSubmit} noValidate className="space-y-4">
         <h1 className="text-fs-32 font-medium">Checkout</h1>
         <p className="text-fs-16 text-mute">Paying as {email}</p>
