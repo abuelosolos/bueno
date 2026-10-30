@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { desc, eq, inArray } from "drizzle-orm";
-import { SignOutButton } from "@/components/auth/SignOutButton";
 import { AccountTabs } from "@/components/account/AccountTabs";
 import type { OrderRow } from "@/components/account/OrdersPanel";
 import { ScrollRow } from "@/components/account/ScrollRow";
@@ -75,9 +74,6 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             <h1 className="truncate text-fs-32 font-medium leading-tight">{session.user.name}</h1>
             <p className="text-fs-14 text-mute md:text-fs-16">XBK Member Since {memberSince(session.user.createdAt)}</p>
           </div>
-        </div>
-        <div className="hidden md:block">
-          <SignOutButton />
         </div>
       </header>
 
