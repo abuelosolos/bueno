@@ -2,19 +2,12 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useState, type ReactNode } from "react";
-import { PRICE_BUCKETS, type Filters, type PriceBucket } from "@/lib/filters";
+import { PRICE_BUCKETS, type Facets, type Filters, type PriceBucket } from "@/lib/filters";
 import { EASE } from "@/lib/motion";
-import type { Gender } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { CaretDown } from "@phosphor-icons/react";
 
-export interface Facets {
-  genders: Gender[];
-  categories: { slug: string; name: string }[];
-  types: { slug: string; name: string }[];
-  sizes: string[];
-  colors: { name: string; hex: string }[];
-}
+export type { Facets };
 
 const toggle = <T,>(list: T[], value: T) =>
   list.includes(value) ? list.filter((v) => v !== value) : [...list, value];

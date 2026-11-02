@@ -18,6 +18,7 @@ const GROUPS = [
   {
     label: "Sales",
     links: [
+      { href: "/admin/revenue", label: "Revenue" },
       { href: "/admin/orders", label: "Orders" },
       { href: "/admin/shipping", label: "Shipping" },
     ],
