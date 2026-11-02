@@ -25,6 +25,7 @@ const TABS: { href: string; label: string; Icon: ComponentType<{ size?: number; 
 ];
 
 const MORE = [
+  { href: "/admin/revenue", label: "Revenue" },
   { href: "/admin/categories", label: "Categories" },
   { href: "/admin/shipping", label: "Shipping" },
   { href: "/admin/newsletter", label: "Newsletter" },

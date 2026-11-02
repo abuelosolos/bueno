@@ -70,7 +70,7 @@ export default async function AdminDashboard() {
   const out = inventory.filter((p) => stockStatus(p.stock) === "out" && !p.archived).length;
 
   const kpis = [
-    { label: "Revenue (paid)", value: formatNaira(stats.revenue), href: "/admin/orders" },
+    { label: "Revenue (paid)", value: formatNaira(stats.revenue), href: "/admin/revenue" },
     { label: "Orders", value: String(stats.orders), href: "/admin/orders" },
     { label: "To ship", value: String(stats.pending), href: "/admin/orders?status=paid" },
     { label: "Low or sold out", value: String(low + out), href: "/admin/inventory" },

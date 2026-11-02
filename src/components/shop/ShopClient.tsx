@@ -9,6 +9,8 @@ import {
   EMPTY_FILTERS,
   activeFilterCount,
   applyFilters,
+  buildFacets,
+  pruneFilters,
   type Filters,
   type SortKey,
 } from "@/lib/filters";
@@ -60,28 +62,16 @@ export function ShopClient({
     (filters.categories.length > 0 || filters.types.length > 0) &&
     filters.genders.length === 0 && filters.sizes.length === 0 && filters.colors.length === 0 && !filters.saleOnly && filters.price === "all";
 
-  const facets = useMemo<Facets>(() => {
-    const colors = new Map<string, string>();
-    products.forEach((p) => p.colors.forEach((c) => colors.set(c.name, c.hex)));
-    return {
-      genders: [...new Set(products.map((p) => p.gender))],
-      categories: categories.filter((c) => products.some((p) => p.category === c.slug)).map(({ slug, name }) => ({ slug, name })),
-      // sub-categories that have products; one entry per slug even if two categories share it
-      types: [
-        ...new Map(
-          categories.flatMap((c) => c.subcategories.filter((s) => products.some((p) => p.category === c.slug && p.subcategory === s.slug))).map((s) => [s.slug, s]),
-        ).values(),
-      ],
-      sizes: [...new Set(products.flatMap((p) => p.sizes))],
-      colors: [...colors].map(([name, hex]) => ({ name, hex })),
-    };
-  }, [products, categories]);
+  const facets = useMemo<Facets>(
+    () => buildFacets(products, categories, filters),
+    [products, categories, filters],
+  );
 
   const results = useMemo(() => applyFilters(products, filters, sort), [products, filters, sort]);
   const count = activeFilterCount(filters);
   // the page title describes the URL's search; once it is cleared here, fall back
   const heading = !filters.q && initial.q ? "All Products" : title;
-  const patch = (p: Partial<Filters>) => setFilters((f) => ({ ...f, ...p }));
+  const patch = (p: Partial<Filters>) => setFilters((f) => pruneFilters(products, categories, { ...f, ...p }));
   const clear = () => setFilters({ ...EMPTY_FILTERS });
 
   const sortMenu = (
