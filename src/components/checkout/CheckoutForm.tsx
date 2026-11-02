@@ -1,5 +1,7 @@
 "use client";
 
+import { PencilSimple } from "@phosphor-icons/react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PaystackIcon } from "@/components/brand/ProviderIcons";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -20,14 +22,16 @@ export function CheckoutForm({
   email,
   name,
   saved = [],
+  selectedId,
   rates,
 }: {
   email: string;
   name: string;
   saved?: SavedAddress[];
+  selectedId?: string;
   rates: ShippingRates;
 }) {
-  const initial = saved.find((a) => a.isDefault) ?? null;
+  const initial = saved.find((a) => a.id === selectedId) ?? saved.find((a) => a.isDefault) ?? saved[0] ?? null;
   const items = useCart((s) => s.items);
   const count = useCart(cartCount);
   const subtotal = useCart(cartSubtotal);
@@ -104,31 +108,41 @@ export function CheckoutForm({
   }
 
   return (
-    <div className="mx-auto grid max-w-[1100px] gap-12 px-4 pb-24 pt-10 lg:grid-cols-[1fr_340px] lg:px-12">
-      <form onSubmit={onSubmit} noValidate className="space-y-4">
+    <div className="mx-auto grid max-w-[1100px] gap-12 px-4 pb-24 pt-10 lg:grid-cols-[1fr_340px] lg:gap-y-0 lg:px-12">
+      <form id="checkout-form" onSubmit={onSubmit} noValidate className="space-y-4 lg:pb-4">
         <h1 className="text-fs-32 font-medium">Checkout</h1>
         <p className="text-fs-16 text-mute">Paying as {email}</p>
         <h2 className="pt-4 text-fs-24 font-medium">Delivery</h2>
-        {saved.length > 0 && (
-          <ul className="grid gap-3 sm:grid-cols-2" aria-label="Saved addresses">
-            {saved.map((a) => (
-              <li key={a.id}>
-                <button
-                  type="button"
-                  onClick={() => pick(a)}
-                  aria-pressed={picked === a.id}
-                  className={cn(
-                    "w-full rounded-field border p-4 text-left text-fs-14 transition",
-                    picked === a.id ? "border-ink" : "border-hairline hover:border-ink",
-                  )}
-                >
-                  <span className="block font-medium">{a.fullName}</span>
-                  <span className="block text-mute">{a.address}, {a.city}, {a.state}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+        {initial && (
+          <div className="space-y-3">
+            <div className="relative rounded-field border border-ink p-4 pr-14 text-fs-14">
+              <p className="text-fs-16 font-medium">
+                {initial.fullName}
+                {initial.isDefault && <span className="ml-2 text-fs-12 font-normal text-mute">Default</span>}
+              </p>
+              <p className="text-mute">
+                {initial.address}, {initial.city}, {initial.state}
+                {initial.postalCode && ` ${initial.postalCode}`}
+              </p>
+              <p className="text-mute">{formatPhone(initial.phone)}</p>
+              <Link
+                href={`/checkout/addresses?address=${initial.id}&edit=${initial.id}`}
+                aria-label="Edit delivery address"
+                className="absolute right-2 top-2 grid size-10 place-items-center rounded-full transition hover:bg-cloud"
+              >
+                <PencilSimple size={20} aria-hidden />
+              </Link>
+            </div>
+            {state && !deliversTo(rates, state) && (
+              <p role="alert" className="text-fs-14 font-medium text-sale">We don&apos;t currently deliver to this state. Choose another address.</p>
+            )}
+            <Link href={`/checkout/addresses?address=${initial.id}`} className="inline-block text-fs-14 font-medium">
+              Choose another address
+            </Link>
+          </div>
         )}
+        {!initial && (
+          <>
         <Field label="Full name" {...bind("fullName")} name="fullName" placeholder="Full name" autoComplete="name" />
         <PhoneField
           value={values.phone}
@@ -170,14 +184,11 @@ export function CheckoutForm({
             Save this address as my default
           </label>
         )}
-        {error && <p role="alert" className="text-fs-14 font-medium text-sale">{error}</p>}
-        <Button type="submit" size="lg" disabled={loading} className="w-full">
-          <PaystackIcon />
-          {loading ? "Redirecting to Paystack…" : "Pay with Paystack"}
-        </Button>
+          </>
+        )}
       </form>
 
-      <aside className="h-fit space-y-4 lg:sticky lg:top-24">
+      <aside className="h-fit space-y-4 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
         <h2 className="text-fs-24 font-medium">Order Summary</h2>
         <ul className="space-y-3 text-fs-14">
           {items.map((i) => (
@@ -200,6 +211,13 @@ export function CheckoutForm({
           <span>{formatNaira(subtotal + (state ? fee : 0))}</span>
         </div>
       </aside>
+      <div className="space-y-4 lg:col-start-1 lg:row-start-2">
+        {error && <p role="alert" className="text-fs-14 font-medium text-sale">{error}</p>}
+        <Button type="submit" form="checkout-form" size="lg" disabled={loading} className="w-full">
+          <PaystackIcon />
+          {loading ? "Redirecting to Paystack…" : "Pay with Paystack"}
+        </Button>
+      </div>
     </div>
   );
 }

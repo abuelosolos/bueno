@@ -1,11 +1,9 @@
 import Link from "next/link";
-import { InstagramLogo, TiktokLogo, WhatsappLogo } from "@phosphor-icons/react/dist/ssr";
-import { Logo } from "@/components/brand/Logo";
+import { SnapchatIcon, TiktokIcon, WhatsappIcon, XIcon } from "@/components/brand/SocialIcons";
+import { FooterShop } from "@/components/layout/FooterShop";
 import { NewsletterForm } from "@/components/layout/NewsletterForm";
-import { Disclosure } from "@/components/ui/Disclosure";
 
 const COLUMNS = [
-  { title: "Shop", links: [["New & Featured", "/shop"], ["Men", "/men"], ["Women", "/women"], ["Shoes", "/footwear"], ["Clothing", "/clothing"], ["Accessories", "/accessories"], ["Sale", "/sale"]] },
   { title: "Help", links: [["Order Status", "/account"], ["Shipping & Delivery", "/shop"], ["Returns", "/shop"], ["Contact Us", "/shop"]] },
   { title: "Company", links: [["About XBK", "/"], ["Careers", "/"], ["Sustainability", "/"]] },
   { title: "Account", links: [["Sign In", "/sign-in"], ["Join Us", "/sign-up"], ["Your Bag", "/cart"]] },
@@ -13,9 +11,10 @@ const COLUMNS = [
 
 // TODO: replace the "#" placeholders with XBK's real profile / chat links
 const SOCIALS = [
-  { label: "Instagram", href: "#", Icon: InstagramLogo },
-  { label: "TikTok", href: "#", Icon: TiktokLogo },
-  { label: "WhatsApp", href: "#", Icon: WhatsappLogo },
+  { label: "Snapchat", href: "#", Icon: SnapchatIcon },
+  { label: "TikTok", href: "#", Icon: TiktokIcon },
+  { label: "WhatsApp", href: "#", Icon: WhatsappIcon },
+  { label: "X", href: "#", Icon: XIcon },
 ] as const;
 
 const LEGAL = [["Terms of Sale", "/"], ["Terms of Use", "/"], ["Privacy Policy", "/"]] as const;
@@ -25,7 +24,7 @@ function LinkList({ links, className }: { links: (typeof COLUMNS)[number]["links
     <ul className={className}>
       {links.map(([label, href]) => (
         <li key={label}>
-          <Link href={href} className="text-fs-13 font-medium text-mute transition hover:text-ink lg:text-fs-14">
+          <Link href={href} className="text-fs-14 font-medium text-mute transition hover:text-ink">
             {label}
           </Link>
         </li>
@@ -34,62 +33,56 @@ function LinkList({ links, className }: { links: (typeof COLUMNS)[number]["links
   );
 }
 
+function Connect() {
+  return (
+    <section aria-label="Connect with XBK" className="border-hairline-soft md:mt-2 md:border-t">
+    <div className="mx-auto flex max-w-[1440px] flex-col items-center gap-6 px-4 py-6 text-center md:items-start md:px-8 md:text-left lg:flex-row lg:items-center lg:gap-8 lg:px-12">
+      <div className="flex flex-col items-center gap-1 md:items-start">
+        <h2 className="text-fs-24 font-medium leading-tight text-ink md:hidden">Reach out to us</h2>
+        <p className="text-fs-14 text-mute">Questions, collabs or just saying hi? Find us on social.</p>
+      </div>
+      <ul className="flex justify-center gap-6 md:justify-start">
+        {SOCIALS.map(({ label, href, Icon }) => (
+          <li key={label}>
+            <a href={href} aria-label={label} target="_blank" rel="noopener noreferrer" className="block text-mute transition hover:text-ink">
+              <Icon />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+    </section>
+  );
+}
+
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-hairline bg-white text-ink">
+    <>
+    <div className="mt-16 md:hidden">
+      <Connect />
+    </div>
+    <FooterShop />
+    <footer className="flex flex-col border-hairline bg-white text-ink md:border-t">
       {/* link columns and newsletter share one row on lg+; on tablet the newsletter sits above the columns */}
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-4 pb-6 pt-10 md:px-8 lg:flex-row lg:items-start lg:justify-between lg:gap-8 lg:px-12 xl:gap-12">
-        <div className="hidden md:order-0 md:block lg:w-[220px] lg:shrink-0">
-          <Link href="/" aria-label="XBK home" className="block w-[67px]">
-            <Logo className="w-full" />
-          </Link>
-          <p className="mt-3 max-w-[260px] text-fs-14 text-mute">Footwear, clothing and accessories in black and white.</p>
-          <ul className="mt-4 flex gap-4">
-            {SOCIALS.map(({ label, href, Icon }) => (
-              <li key={label}>
-                <a href={href} aria-label={label} target="_blank" rel="noopener noreferrer" className="block text-ink transition hover:opacity-60">
-                  <Icon size={24} weight="regular" aria-hidden />
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 pb-10 pt-6 md:px-8 md:pb-4 lg:flex-row lg:items-start lg:justify-between lg:gap-8 lg:px-12 xl:gap-12">
+        <NewsletterForm className="md:order-1 lg:order-2 lg:w-[340px] lg:shrink-0" />
 
-        <NewsletterForm className="md:order-1 lg:order-2 lg:w-[260px] xl:w-[340px]" />
-
-        {/* tablet & desktop link columns */}
-        <div className="hidden gap-x-8 md:order-2 md:grid md:grid-cols-4 lg:order-1 lg:flex lg:gap-x-6 xl:gap-x-10">
+        {/* each group is one row of links */}
+        <div className="hidden space-y-2 md:order-2 md:block lg:order-1 lg:flex-1">
           {COLUMNS.map((col) => (
-            <div key={col.title}>
-              <h3 className="mb-3 text-fs-12 font-medium text-mute lg:text-fs-13">{col.title}</h3>
-              <LinkList links={col.links} className="space-y-2 lg:space-y-2.5" />
-            </div>
+            <LinkList key={col.title} links={col.links} className="flex flex-wrap gap-x-6 gap-y-1" />
           ))}
         </div>
       </div>
 
-      {/* mobile: accordion per column */}
-      <div className="px-4 md:hidden">
-        {COLUMNS.map((col) => (
-          <Disclosure key={col.title} title={col.title} bodyClassName="pb-4">
-            <LinkList links={col.links} className="space-y-2" />
-          </Disclosure>
-        ))}
-        <Disclosure title="Terms of Service" bodyClassName="pb-4">
-          <ul className="space-y-2">
-            {LEGAL.map(([label, href]) => (
-              <li key={label}>
-                <Link href={href} className="text-fs-13 font-medium text-mute transition hover:text-ink">{label}</Link>
-              </li>
-            ))}
-          </ul>
-        </Disclosure>
+      <div className="hidden md:block">
+        <Connect />
       </div>
 
-      <div className="border-t border-hairline-soft md:mt-4">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-4 py-4 text-fs-12 font-medium text-mute md:flex-row md:flex-wrap md:items-center md:justify-between md:px-8 md:py-4 lg:px-12">
-          <span>© 2026 XBK. All Rights Reserved.</span>
-          <ul className="hidden md:flex md:gap-5">
+      <div className="border-t border-hairline-soft">
+        <div className="mx-auto flex max-w-[1440px] flex-nowrap items-center justify-between gap-x-3 whitespace-nowrap px-4 py-4 text-fs-12 font-medium text-mute md:flex-wrap md:gap-x-5 md:gap-y-2 md:px-8 md:text-fs-14 lg:px-12">
+          <span>© 2026 XBK<span className="hidden sm:inline">. All Rights Reserved.</span></span>
+          <ul className="flex gap-3 md:gap-5">
             {LEGAL.map(([label, href]) => (
               <li key={label}>
                 <Link href={href} className="hover:text-ink">{label}</Link>
@@ -99,5 +92,6 @@ export function Footer() {
         </div>
       </div>
     </footer>
+    </>
   );
 }

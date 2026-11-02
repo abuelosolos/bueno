@@ -12,8 +12,9 @@ import { authClient } from "@/lib/auth-client";
 import { EASE } from "@/lib/motion";
 import { NAV } from "@/lib/nav";
 import { cartCount, useCart } from "@/store/cart";
+import { useSaved } from "@/store/saved";
 import { useUI } from "@/store/ui";
-import { List, MagnifyingGlass, ShoppingBag, User } from "@phosphor-icons/react";
+import { Heart, List, MagnifyingGlass, ShoppingBag, User } from "@phosphor-icons/react";
 
 /** Account entry for md+ (the mobile menu carries its own account rows). */
 function AccountLink() {
@@ -44,6 +45,7 @@ export function Navbar() {
   const [phone, setPhone] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const count = useCart(cartCount);
+  const savedCount = useSaved((s) => s.ids.length);
   const openCart = useUI((s) => s.openCart);
 
   const pathname = usePathname();
@@ -197,6 +199,27 @@ export function Navbar() {
             </button>
 
             <AccountLink />
+
+            <Link
+              href="/saved"
+              aria-label={`Saved items, ${mounted ? savedCount : 0}`}
+              title="Saved"
+              className="relative flex size-9 items-center justify-center rounded-full transition hover:bg-cloud active:scale-90"
+            >
+              <Heart size={20} aria-hidden />
+              <AnimatePresence>
+                {mounted && savedCount > 0 && (
+                  <motion.span
+                    key={savedCount}
+                    initial={{ scale: 0.4, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    className="absolute right-0 top-0 flex size-4 items-center justify-center rounded-full bg-ink text-[10px] font-medium text-white"
+                  >
+                    {savedCount}
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </Link>
 
             <button
               type="button"

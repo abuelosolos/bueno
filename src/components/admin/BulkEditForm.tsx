@@ -22,7 +22,7 @@ export function BulkEditForm() {
 
   if (selected === 0 && !state.message && !state.error) return <form id="bulk-edit" action={action} />;
   return (
-    <form id="bulk-edit" action={action} className="fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom))] z-30 grid grid-cols-2 items-center gap-2 border-t border-hairline bg-white p-3 md:static md:mb-4 md:flex md:flex-wrap md:gap-3 md:rounded-xl md:border md:p-3 lg:p-4">
+    <form id="bulk-edit" action={action} className="fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-30 grid grid-cols-2 items-center gap-2 border-t border-hairline bg-white p-3 md:static md:mb-4 md:flex md:flex-wrap md:gap-3 md:rounded-xl md:border md:p-3 lg:p-4">
       <span className="col-span-2 text-fs-14 font-medium">{selected} selected</span>
       <input name="percent" inputMode="decimal" aria-label="Price change in percent" placeholder="Price % (e.g. -10)" className={`${fieldCompactClass} w-full md:w-56`} />
       <input name="addStock" inputMode="numeric" aria-label="Stock to add" placeholder="Add stock (e.g. 20)" className={`${fieldCompactClass} w-full md:w-44`} />
