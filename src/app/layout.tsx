@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bebas_Neue, Inter, Poppins } from "next/font/google";
 import { BackToTop } from "@/components/layout/BackToTop";
 import { CartDrawer } from "@/components/cart/CartDrawer";
+import { SavedSync } from "@/components/saved/SavedSync";
 import { ReviewPrompt } from "@/components/reviews/ReviewPrompt";
 import { FooterGate } from "@/components/layout/FooterGate";
 import { NavbarGate } from "@/components/layout/NavbarGate";
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <FooterGate />
         <CartDrawer />
         <ReviewPrompt />
+        <SavedSync />
         <BackToTop />
       </body>
     </html>

@@ -25,10 +25,10 @@ export function NewsletterForm({ className }: { className?: string }) {
         <p role="status" className="text-fs-14 font-medium text-mute">You&apos;re subscribed to the XBK newsletter.</p>
       ) : (
         <>
-          <p className="mb-3 text-fs-14 font-medium lg:text-fs-16">Subscribe to the XBK newsletter</p>
+          <p className="mb-3 pl-[17px] text-fs-14 font-medium md:pl-0">Subscribe to the XBK newsletter</p>
           <form
             noValidate
-            className="flex items-center gap-2"
+            className="flex items-center"
             onSubmit={async (e) => {
               e.preventDefault();
               const r = emailRule.safeParse(new FormData(e.currentTarget).get("email") ?? "");
@@ -38,7 +38,7 @@ export function NewsletterForm({ className }: { className?: string }) {
               setDone(true);
             }}
           >
-            <div className="relative h-11 min-w-0 flex-1 rounded-pill border border-hairline px-4 focus-within:border-ink">
+            <div className="relative flex h-11 min-w-0 flex-1 items-center gap-2 rounded-pill border border-hairline pl-4 pr-1 focus-within:border-ink">
               <input
                 type="email"
                 name="email"
@@ -47,15 +47,15 @@ export function NewsletterForm({ className }: { className?: string }) {
                 autoComplete="email"
                 placeholder="Your email"
                 aria-label="Email address"
-                className="h-full w-full min-w-0 bg-transparent text-fs-16 text-ink outline-none placeholder:text-mute"
+                className="h-full w-full min-w-0 bg-transparent text-fs-14 text-ink outline-none placeholder:text-mute"
               />
               <ErrorBubble message={error} />
+              <button type="submit" className="h-9 shrink-0 raised-dark raised-noglow rounded-pill bg-ink px-4 text-fs-14 font-medium text-white transition hover:bg-charcoal active:scale-[0.97]">
+                Subscribe
+              </button>
             </div>
-            <button type="submit" className="h-11 shrink-0 raised-dark raised-noglow rounded-pill bg-ink px-4 text-fs-14 font-medium text-white transition hover:bg-charcoal active:scale-[0.97]">
-              Subscribe
-            </button>
           </form>
-          <p className="mt-3 text-fs-12 text-mute">By subscribing you agree to receive XBK emails. Unsubscribe any time.</p>
+          <p className="mt-3 pl-[17px] text-fs-14 text-mute md:pl-0 lg:whitespace-nowrap">By subscribing you agree to receive XBK emails.</p>
         </>
       )}
     </div>

@@ -16,7 +16,7 @@ function SectionHeading({ children, href }: { children: React.ReactNode; href?: 
     <div className="mb-6 flex items-end justify-between">
       <h2 className="text-fs-24 font-medium leading-tight">{children}</h2>
       {href && (
-        <Link href={href} className="text-fs-16 font-medium underline underline-offset-4">
+        <Link href={href} className="text-fs-16 font-medium text-mute transition hover:text-ink">
           Shop All
         </Link>
       )}

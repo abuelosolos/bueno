@@ -25,7 +25,9 @@ const OAUTH_ERRORS: Record<string, string> = {
   "email_not_found": "Google didn't share an email address, so we couldn't sign you in.",
   "unable_to_link_account": "We couldn't link Google to your account. Sign in with your password instead.",
 };
-const oauthMessage = (code: string | null) => (code ? (OAUTH_ERRORS[code] ?? "Google sign-in didn't work. Please try again.") : null);
+// In development the raw code is appended so a failing sign-in can be diagnosed from the screen.
+const oauthMessage = (code: string | null) =>
+  code ? (OAUTH_ERRORS[code] ?? `Google sign-in didn't work. Please try again.${process.env.NODE_ENV === "development" ? ` (${code})` : ""}`) : null;
 
 export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const router = useRouter();

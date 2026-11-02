@@ -8,6 +8,7 @@ import {
   jsonb,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   unique,
@@ -345,3 +346,18 @@ export const reviewSnoozes = pgTable("review_snoozes", {
     .references(() => user.id, { onDelete: "cascade" }),
   snoozedUntil: timestamp("snoozed_until").notNull(),
 });
+
+/** Products a signed-in user has saved. Guests keep theirs in the browser until sign-in merges them. */
+export const savedProducts = pgTable(
+  "saved_products",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.productId] }), index("saved_products_user_idx").on(t.userId)],
+);

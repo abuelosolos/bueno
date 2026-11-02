@@ -6,11 +6,13 @@ import {
   CheckCircle,
   Clock,
   CreditCard,
+  Heart,
   Receipt,
   SignOut,
   Truck,
   XCircle,
 } from "@phosphor-icons/react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ComponentType, type ReactNode } from "react";
 import { filterOrders, ORDER_FILTERS, OrdersPanel, type OrderFilter, type OrderRow } from "@/components/account/OrdersPanel";
@@ -149,6 +151,11 @@ export function AccountTabs({
               ))}
             </Group>
           ))}
+          <Link href="/saved" className="flex w-full items-center gap-4 border-b border-hairline-soft px-4 py-4 text-left text-fs-16 transition-colors hover:bg-cloud">
+            <Heart size={24} aria-hidden />
+            <span className="flex-1">Saved</span>
+            <CaretRight size={16} className="text-mute" aria-hidden />
+          </Link>
           <Button variant="outline" className="w-full" onClick={signOut}>
             <SignOut size={20} aria-hidden /> Sign Out
           </Button>

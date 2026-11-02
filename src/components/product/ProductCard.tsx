@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "motion/react";
+import { SaveButton } from "@/components/saved/SaveButton";
 import { FramedImage } from "@/components/product/FramedImage";
 import { EASE } from "@/lib/motion";
 import type { Product } from "@/lib/types";
@@ -12,12 +13,15 @@ export function ProductCard({
   index = 0,
   showPrice = false,
   reflow = false,
+  saveable = true,
 }: {
   product: Product;
   index?: number;
   showPrice?: boolean;
   /** Animate position changes; only the filterable shop grid needs it (it makes scroll reveals janky elsewhere). */
   reflow?: boolean;
+  /** Show the save (heart) button. */
+  saveable?: boolean;
 }) {
   const soldOut = product.stock <= 0;
   const onSale = product.salePriceKobo !== null;
@@ -33,7 +37,7 @@ export function ProductCard({
       exit={{ opacity: 0, scale: 0.96 }}
       viewport={{ once: true, margin: "0px 0px -40px 0px" }}
       transition={{ duration: 0.45, delay: (index % 4) * 0.05, ease: EASE }}
-      className="group"
+      className="group relative"
     >
       <Link href={`/product/${product.slug}`} className="block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
         {/* overflow-hidden keeps the hidden size strip inside the image instead of covering the text below */}
@@ -84,6 +88,8 @@ export function ProductCard({
           )}
         </div>
       </Link>
+      {/* a sibling of the link (buttons can't nest inside it), pinned over the image's top-right corner; laptop only, shown on hover (and always once saved) */}
+      {saveable && <SaveButton productId={product.id} name={product.name} className="absolute right-3 top-3 z-30 max-md:hidden bg-white/60 hover:bg-white/70 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 aria-pressed:opacity-100" />}
     </motion.article>
   );
 }

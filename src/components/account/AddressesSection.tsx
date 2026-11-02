@@ -109,7 +109,7 @@ export function AddressesSection({ addresses }: { addresses: SavedAddress[] }) {
   );
 }
 
-function AddressForm({ address, onDone }: { address: SavedAddress | null; onDone: () => void }) {
+export function AddressForm({ address, onDone, onCancel }: { address: SavedAddress | null; onDone: (id?: string) => void; onCancel?: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [phone, setPhone] = useState(address ? formatPhone(address.phone) : "");
   const [pending, start] = useTransition();
@@ -124,7 +124,7 @@ function AddressForm({ address, onDone }: { address: SavedAddress | null; onDone
       const r = address ? await updateAddress(address.id, data) : await addAddress(data);
       if (r.errors) v.setErrors(r.errors);
       else if (r.error) setError(r.error);
-      else onDone();
+      else onDone(address?.id ?? r.id);
     });
   }
 
@@ -158,7 +158,7 @@ function AddressForm({ address, onDone }: { address: SavedAddress | null; onDone
       {error && <p role="alert" className="text-fs-14 font-medium text-sale">{error}</p>}
       <div className="flex gap-3">
         <Button type="submit" disabled={pending}>{pending ? "Saving…" : "Save"}</Button>
-        <Button type="button" variant="secondary" onClick={onDone}>Cancel</Button>
+        <Button type="button" variant="secondary" onClick={onCancel ?? (() => onDone())}>Cancel</Button>
       </div>
     </form>
   );

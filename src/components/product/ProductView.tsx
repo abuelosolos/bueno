@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useAnimationControls } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { FramedImage } from "@/components/product/FramedImage";
 import { SizeSlider } from "@/components/product/SizeSlider";
+import { SaveButton } from "@/components/saved/SaveButton";
 import { Button } from "@/components/ui/Button";
 import { Disclosure } from "@/components/ui/Disclosure";
 import { EASE } from "@/lib/motion";
@@ -201,6 +202,7 @@ export function ProductView({ product }: { product: Product }) {
               </motion.span>
             </AnimatePresence>
           </Button>
+          <SaveButton productId={product.id} name={product.name} variant="pill" />
         </div>
 
         <p className="mt-6 text-fs-16 text-charcoal">{product.description}</p>

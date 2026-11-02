@@ -10,7 +10,6 @@ import { useCart } from "@/store/cart";
 export function CartLines({ compact = false, onNavigate }: { compact?: boolean; onNavigate?: () => void }) {
   const items = useCart((s) => s.items);
   const setQty = useCart((s) => s.setQty);
-  const remove = useCart((s) => s.remove);
 
   return (
     <ul className="divide-y divide-hairline-soft">
@@ -49,9 +48,6 @@ export function CartLines({ compact = false, onNavigate }: { compact?: boolean; 
                     <motion.span key={item.qty} initial={{ y: -6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="w-6 text-center text-fs-14 font-medium">{item.qty}</motion.span>
                     <button type="button" aria-label="Increase quantity" className="flex size-9 items-center justify-center rounded-full transition hover:bg-cloud" onClick={() => setQty(item.key, item.qty + 1)}>+</button>
                   </div>
-                  <button type="button" onClick={() => remove(item.key)} className="text-fs-14 font-medium text-mute underline underline-offset-2 transition hover:text-ink">
-                    Remove
-                  </button>
                 </div>
               </div>
             </div>

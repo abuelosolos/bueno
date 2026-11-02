@@ -7,7 +7,7 @@ import { addresses } from "@/db/schema";
 import { requireUser } from "@/lib/session";
 import { fieldErrors, shippingSchema } from "@/lib/validation";
 
-type Result = { error?: string; errors?: Record<string, string> };
+type Result = { error?: string; errors?: Record<string, string>; id?: string };
 
 const parse = (data: unknown) => {
   const r = shippingSchema.safeParse(data);
@@ -21,9 +21,12 @@ export async function addAddress(data: unknown): Promise<Result> {
   if (!p.value) return { errors: p.errors };
   const db = getDb();
   const existing = await db.select({ id: addresses.id }).from(addresses).where(eq(addresses.userId, user.id)).limit(1);
-  await db.insert(addresses).values({ ...p.value, userId: user.id, isDefault: existing.length === 0 });
+  const [row] = await db
+    .insert(addresses)
+    .values({ ...p.value, userId: user.id, isDefault: existing.length === 0 })
+    .returning({ id: addresses.id });
   revalidatePath("/account");
-  return {};
+  return { id: row?.id };
 }
 
 export async function updateAddress(id: string, data: unknown): Promise<Result> {
