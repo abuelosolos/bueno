@@ -39,7 +39,7 @@ export async function sendOrderEmails(o: OrderEmail) {
   const resend = new Resend(key);
   const owner = (process.env.ADMIN_EMAILS ?? "").split(",")[0]?.trim();
   const html = body(o);
-  const jobs = [resend.emails.send({ from, to: o.email, subject: "Your XBK order is confirmed", html })];
+  const jobs = [resend.emails.send({ from, to: o.email, subject: "Your Bueno order is confirmed", html })];
   if (owner) jobs.push(resend.emails.send({ from, to: owner, subject: `New order ${o.reference.slice(-8).toUpperCase()}`, html }));
   for (const r of await Promise.allSettled(jobs)) {
     if (r.status === "rejected") console.error("Order email failed", r.reason);

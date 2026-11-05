@@ -21,7 +21,7 @@ export function BroadcastForm({ recipients }: { recipients: number }) {
     <EditPreviewToggle value={pane} onChange={setPane} />
     <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <form ref={formRef} action={action} noValidate className={`grid gap-4 ${pane === "preview" ? "hidden lg:grid" : ""}`}>
-        <Field compact labelVisible label="Subject" name="subject" value={subject} onChange={(ev) => setSubject(ev.target.value)} error={e.subject} placeholder="This week at XBK" />
+        <Field compact labelVisible label="Subject" name="subject" value={subject} onChange={(ev) => setSubject(ev.target.value)} error={e.subject} placeholder="This week at Bueno" />
         <label className="block">
           <span className="mb-1 block text-fs-14 text-mute">Message</span>
           <textarea name="message" rows={8} value={message} onChange={(ev) => setMessage(ev.target.value)} className={`${fieldCompactClass} h-auto py-3`} />

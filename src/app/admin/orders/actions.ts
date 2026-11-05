@@ -75,7 +75,7 @@ export async function cancelOrder(id: string, _prev: OrderActionState, formData:
     const [order] = await getDb().select().from(orders).where(eq(orders.id, id)).limit(1);
     if (order) {
       const vars = { name: order.shipping.fullName.split(" ")[0], reference: order.reference.slice(-8).toUpperCase(), state: order.shipping.state };
-      emailed = await sendCustomerEmail({ to: order.email, subject: `Your XBK order ${vars.reference} was cancelled`, text: fill(message, vars) });
+      emailed = await sendCustomerEmail({ to: order.email, subject: `Your Bueno order ${vars.reference} was cancelled`, text: fill(message, vars) });
     }
   }
   return { ok: true, emailed };

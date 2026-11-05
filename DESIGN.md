@@ -300,7 +300,7 @@ Across `/men`, the trail-running listing, the Zegama PDP, `/membership`, and Jor
 - **Sale** (`{colors.sale}` — `#d30005`): Discounted price color and "% off" copy — the only red in the entire retail chrome.
 - **Sale Deep** (`{colors.sale-deep}` — `#780700`): Sale price hover/pressed and dark-mode sale anchor.
 - **Success** (`{colors.success}` — `#007d48`): Confirmation messages, in-stock indicators, eligibility ticks.
-- **Star** (`{colors.star}` — `#f5b301`): XBK addition. Gold used only on filled review rating stars, never on chrome, badges or backgrounds.
+- **Star** (`{colors.star}` — `#f5b301`): Bueno addition. Gold used only on filled review rating stars, never on chrome, badges or backgrounds.
 - **Success Bright** (`{colors.success-bright}` — `#1eaa52`): Inverse success on dark surfaces.
 - **Info** (`{colors.info}` — `#1151ff`): Informational link/badge accent in member-experience callouts.
 - **Info Deep** (`{colors.info-deep}` — `#0034e3`): Pressed state for info accent.

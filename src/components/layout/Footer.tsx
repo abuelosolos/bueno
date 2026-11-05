@@ -5,11 +5,11 @@ import { NewsletterForm } from "@/components/layout/NewsletterForm";
 
 const COLUMNS = [
   { title: "Help", links: [["Order Status", "/account"], ["Shipping & Delivery", "/shop"], ["Returns", "/shop"], ["Contact Us", "/shop"]] },
-  { title: "Company", links: [["About XBK", "/"], ["Careers", "/"], ["Sustainability", "/"]] },
+  { title: "Company", links: [["About Bueno", "/"], ["Careers", "/"], ["Sustainability", "/"]] },
   { title: "Account", links: [["Sign In", "/sign-in"], ["Join Us", "/sign-up"], ["Your Bag", "/cart"]] },
 ] as const;
 
-// TODO: replace the "#" placeholders with XBK's real profile / chat links
+// TODO: replace the "#" placeholders with Bueno's real profile / chat links
 const SOCIALS = [
   { label: "Snapchat", href: "#", Icon: SnapchatIcon },
   { label: "TikTok", href: "#", Icon: TiktokIcon },
@@ -35,7 +35,7 @@ function LinkList({ links, className }: { links: (typeof COLUMNS)[number]["links
 
 function Connect() {
   return (
-    <section aria-label="Connect with XBK" className="border-hairline-soft md:mt-2 md:border-t">
+    <section aria-label="Connect with Bueno" className="border-hairline-soft md:mt-2 md:border-t">
     <div className="mx-auto flex max-w-[1440px] flex-col items-center gap-6 px-4 py-6 text-center md:items-start md:px-8 md:text-left lg:flex-row lg:items-center lg:gap-8 lg:px-12">
       <div className="flex flex-col items-center gap-1 md:items-start">
         <h2 className="text-fs-24 font-medium leading-tight text-ink md:hidden">Reach out to us</h2>
@@ -81,7 +81,7 @@ export function Footer() {
 
       <div className="border-t border-hairline-soft">
         <div className="mx-auto flex max-w-[1440px] flex-nowrap items-center justify-between gap-x-3 whitespace-nowrap px-4 py-4 text-fs-12 font-medium text-mute md:flex-wrap md:gap-x-5 md:gap-y-2 md:px-8 md:text-fs-14 lg:px-12">
-          <span>© 2026 XBK<span className="hidden sm:inline">. All Rights Reserved.</span></span>
+          <span>© 2026 Bueno<span className="hidden sm:inline">. All Rights Reserved.</span></span>
           <ul className="flex gap-3 md:gap-5">
             {LEGAL.map(([label, href]) => (
               <li key={label}>

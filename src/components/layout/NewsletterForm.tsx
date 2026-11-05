@@ -22,10 +22,10 @@ export function NewsletterForm({ className }: { className?: string }) {
   return (
     <div className={cn("w-full max-w-md", className, !known && "invisible")}>
       {done ? (
-        <p role="status" className="text-fs-14 font-medium text-mute">You&apos;re subscribed to the XBK newsletter.</p>
+        <p role="status" className="text-fs-14 font-medium text-mute">You&apos;re subscribed to the Bueno newsletter.</p>
       ) : (
         <>
-          <p className="mb-3 pl-[17px] text-fs-14 font-medium md:pl-0">Subscribe to the XBK newsletter</p>
+          <p className="mb-3 pl-[17px] text-fs-14 font-medium md:pl-0">Subscribe to the Bueno newsletter</p>
           <form
             noValidate
             className="flex items-center"
@@ -55,7 +55,7 @@ export function NewsletterForm({ className }: { className?: string }) {
               </button>
             </div>
           </form>
-          <p className="mt-3 pl-[17px] text-fs-14 text-mute md:pl-0 lg:whitespace-nowrap">By subscribing you agree to receive XBK emails.</p>
+          <p className="mt-3 pl-[17px] text-fs-14 text-mute md:pl-0 lg:whitespace-nowrap">By subscribing you agree to receive Bueno emails.</p>
         </>
       )}
     </div>

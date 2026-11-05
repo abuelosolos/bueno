@@ -16,7 +16,7 @@ export async function GET(req: Request) {
   return new Response(lines.join("\n") + "\n", {
     headers: {
       "content-type": "text/csv; charset=utf-8",
-      "content-disposition": `attachment; filename="xbk-revenue-${period}-${lagosDate(new Date())}.csv"`,
+      "content-disposition": `attachment; filename="bueno-revenue-${period}-${lagosDate(new Date())}.csv"`,
       "cache-control": "no-store",
     },
   });

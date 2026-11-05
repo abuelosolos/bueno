@@ -83,7 +83,7 @@ export async function POST(request: Request) {
   }
   const feeKobo = shippingFeeKobo(rates, shipping.state);
   const totalKobo = lines.reduce((sum, l) => sum + l.unitPriceKobo * l.qty, 0) + feeKobo;
-  const reference = `xbk_${randomUUID().replaceAll("-", "")}`;
+  const reference = `bueno_${randomUUID().replaceAll("-", "")}`;
   const db = getDb();
 
   const [order] = await db

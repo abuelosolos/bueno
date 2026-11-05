@@ -31,7 +31,7 @@ export default async function UnsubscribePage({ searchParams }: { searchParams: 
         <p role="status" className="text-fs-16 text-mute">You&apos;ve been unsubscribed. You won&apos;t get newsletter emails from us.</p>
       ) : (
         <form action={unsubscribe}>
-          <p className="mb-6 text-fs-16 text-mute">Stop sending XBK newsletters to {e}?</p>
+          <p className="mb-6 text-fs-16 text-mute">Stop sending Bueno newsletters to {e}?</p>
           <Button type="submit">Unsubscribe</Button>
         </form>
       )}

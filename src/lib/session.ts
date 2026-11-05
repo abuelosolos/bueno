@@ -1,6 +1,9 @@
 import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { eq } from "drizzle-orm";
+import { getDb } from "@/db";
+import { user } from "@/db/schema";
 import { getAuth } from "./auth";
 
 export type Role = "customer" | "admin";
@@ -19,10 +22,16 @@ export async function requireUser(next = "/") {
   return session;
 }
 
-/** Server-side admin gate. Middleware only checks for a cookie; this checks the role. */
+/** Role straight from the database. The session cookie cache can lag by minutes, so never gate admin on it. */
+const getFreshRole = cache(async (userId: string) => {
+  const [row] = await getDb().select({ role: user.role }).from(user).where(eq(user.id, userId)).limit(1);
+  return row?.role;
+});
+
+/** Server-side admin gate. Middleware only checks for a cookie; this checks the role in the database. */
 export async function requireAdmin(next = "/admin") {
   const session = await getSession();
   if (!session) redirect(`/sign-in?next=${encodeURIComponent(next)}`);
-  if (!isAdmin(session)) redirect("/");
+  if ((await getFreshRole(session.user.id)) !== "admin") redirect("/");
   return session;
 }

@@ -10,11 +10,11 @@ import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const bebas = Bebas_Neue({ subsets: ["latin"], weight: "400", variable: "--font-bebas", display: "swap" });
-const poppins = Poppins({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-poppins", display: "swap" });
+const poppins = Poppins({ subsets: ["latin"], weight: ["500", "600", "700", "800"], variable: "--font-poppins", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "XBK", template: "%s | XBK" },
-  description: "XBK — footwear, clothing and accessories built to move.",
+  title: { default: "Bueno", template: "%s | Bueno" },
+  description: "Bueno — footwear, clothing and accessories built to move.",
 };
 
 // viewport-fit=cover lets the admin bottom bar and save bars use env(safe-area-inset-bottom) on iPhones

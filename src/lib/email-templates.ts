@@ -15,16 +15,16 @@ export const TEMPLATE_LABELS: Record<TemplateKey, { title: string; hint: string;
 // Defaults apply until an admin saves a row (same idea as DEFAULT_RATES in lib/shipping.ts).
 export const DEFAULT_TEMPLATES: Record<TemplateKey, Template> = {
   order_shipped: {
-    subject: "Your XBK order {{reference}} is on its way",
-    body: "Hi {{name}},\n\nGood news: your order {{reference}} has shipped to {{state}}. We'll let you know once it arrives.\n\nThank you for shopping with XBK.",
+    subject: "Your Bueno order {{reference}} is on its way",
+    body: "Hi {{name}},\n\nGood news: your order {{reference}} has shipped to {{state}}. We'll let you know once it arrives.\n\nThank you for shopping with Bueno.",
   },
   order_delivered: {
-    subject: "Your XBK order {{reference}} has arrived",
-    body: "Hi {{name}},\n\nYour order {{reference}} has been delivered. Thank you for shopping with XBK. We hope you love it!\n\nWearing it? Tag us and tell us what you think.",
+    subject: "Your Bueno order {{reference}} has arrived",
+    body: "Hi {{name}},\n\nYour order {{reference}} has been delivered. Thank you for shopping with Bueno. We hope you love it!\n\nWearing it? Tag us and tell us what you think.",
   },
   newsletter_welcome: {
-    subject: "Welcome to XBK",
-    body: "Thanks for joining the XBK list. You'll be the first to hear about new drops and offers.",
+    subject: "Welcome to Bueno",
+    body: "Thanks for joining the Bueno list. You'll be the first to hear about new drops and offers.",
   },
 };
 

@@ -3,7 +3,7 @@ import { AdminNav } from "@/components/admin/AdminNav";
 import { AdminTabBar } from "@/components/admin/AdminTabBar";
 import { requireAdmin } from "@/lib/session";
 
-export const metadata: Metadata = { title: { default: "Admin", template: "%s | XBK Admin" } };
+export const metadata: Metadata = { title: { default: "Admin", template: "%s | Bueno Admin" } };
 export const dynamic = "force-dynamic";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {

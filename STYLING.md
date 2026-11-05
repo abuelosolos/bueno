@@ -1,4 +1,4 @@
-# XBK styling map
+# Bueno styling map
 
 Where the styling lives and which file to edit for a given change. Paths are relative to the repo root. The design rules themselves (what is allowed, and why) are in `DESIGN.md` and the **Design** rule in `CLAUDE.md`; this file is the "where do I change it" index.
 

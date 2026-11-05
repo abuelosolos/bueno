@@ -3,7 +3,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/db";
-import { user } from "@/db/schema";
+import { session, user } from "@/db/schema";
 import { requireAdmin } from "@/lib/session";
 
 export type UserActionState = { ok?: boolean; error?: string };
@@ -26,6 +26,7 @@ export async function removeAdmin(id: string, _prev: UserActionState, _formData:
     .where(and(eq(user.id, id), eq(user.role, "admin"), sql`(select count(*) from ${user} where ${user.role} = 'admin') > 1`))
     .returning({ id: user.id });
   if (!row) return { error: "Couldn't remove this admin. They may already be a customer, or they are the last admin." };
+  await getDb().delete(session).where(eq(session.userId, id)); // also sign them out everywhere
   revalidatePath("/admin/users");
   return { ok: true };
 }

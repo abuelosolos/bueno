@@ -1,6 +1,6 @@
-# XBK
+# Bueno
 
-E-commerce storefront (footwear, clothing, accessories) for the XBK brand. The visual system is defined in `DESIGN.md` (a Nike-style analysis) — read it before touching UI. Brand name and logo are XBK; never use third-party brand names, logos or imagery, except the Google and Paystack marks on the "Continue with Google" and "Pay with Paystack" buttons (`components/brand/ProviderIcons.tsx`).
+E-commerce storefront (footwear, clothing, accessories) for the Bueno brand. The visual system is defined in `DESIGN.md` (a Nike-style analysis) — read it before touching UI. Brand name and logo are Bueno; never use third-party brand names, logos or imagery, except the Google and Paystack marks on the "Continue with Google" and "Pay with Paystack" buttons (`components/brand/ProviderIcons.tsx`).
 
 ## Stack
 Next.js 15 (App Router) · TypeScript · Tailwind CSS v4 · Neon Postgres via Drizzle ORM · Better Auth (email/password) · Zustand · Motion (`motion/react`) · Paystack · Zod

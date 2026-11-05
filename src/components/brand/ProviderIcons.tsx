@@ -1,6 +1,6 @@
 /**
  * Third-party marks for the two buttons that hand off to those services (sign-in with Google, pay with
- * Paystack). Used only at those buttons, next to the label; XBK's own identity stays in `Logo.tsx`.
+ * Paystack). Used only at those buttons, next to the label; Bueno's own identity stays in `Logo.tsx`.
  */
 
 /** Google "G" in its four brand colours. */

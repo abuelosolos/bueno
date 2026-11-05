@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { isAdminEmail, sendAuthEmail } from "./email";
@@ -39,13 +40,13 @@ function createAuth() {
       enabled: true,
       minPasswordLength: 8,
       sendResetPassword: async ({ user, url }) => {
-        await sendAuthEmail({ to: user.email, subject: "Reset your XBK password", heading: "Reset your password", cta: "Reset password", url });
+        await sendAuthEmail({ to: user.email, subject: "Reset your Bueno password", heading: "Reset your password", cta: "Reset password", url });
       },
     },
     emailVerification: {
       sendOnSignUp: true,
       sendVerificationEmail: async ({ user, url }) => {
-        await sendAuthEmail({ to: user.email, subject: "Verify your XBK email", heading: "Verify your email", cta: "Verify email", url });
+        await sendAuthEmail({ to: user.email, subject: "Verify your Bueno email", heading: "Verify your email", cta: "Verify email", url });
       },
       // Admin is only granted to a verified address (see databaseHooks below).
       afterEmailVerification: async (user) => {
@@ -55,7 +56,7 @@ function createAuth() {
       },
     },
     socialProviders:
-      process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+      process.env.NEXT_PUBLIC_GOOGLE_ENABLED === "true" && process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
         ? {
             google: {
               clientId: process.env.GOOGLE_CLIENT_ID,
@@ -70,14 +71,26 @@ function createAuth() {
         phone: { type: "string", required: false },
       },
     },
+    hooks: {
+      // The main admin (an ADMIN_EMAILS address) signs up and signs in with ADMIN_SECRET as the password.
+      before: createAuthMiddleware(async (ctx) => {
+        if (ctx.path !== "/sign-up/email" && ctx.path !== "/sign-in/email") return;
+        const { email, password } = (ctx.body ?? {}) as { email?: unknown; password?: unknown };
+        if (typeof email !== "string" || !isAdminEmail(email)) return;
+        const secret = process.env.ADMIN_SECRET;
+        if (!secret) throw new APIError("FORBIDDEN", { message: "Admin sign-in is not configured (ADMIN_SECRET is missing)." });
+        if (password !== secret) throw new APIError("UNAUTHORIZED", { message: "Invalid email or password" });
+      }),
+    },
     databaseHooks: {
       user: {
         create: {
-          // Unverified email/password sign-ups never get admin; they're promoted after verifying.
+          // Admin-email sign-ups get here only after the ADMIN_SECRET check above (email/password) or a
+          // verified Google email, so they are admin immediately; everyone else starts as a customer.
           before: async (user) => ({
             data: {
               ...user,
-              role: user.emailVerified && isAdminEmail(user.email) ? "admin" : "customer",
+              role: isAdminEmail(user.email) && (user.emailVerified || Boolean(process.env.ADMIN_SECRET)) ? "admin" : "customer",
             },
           }),
         },

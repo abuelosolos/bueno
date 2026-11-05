@@ -13,7 +13,7 @@ export async function GET() {
   return new Response(lines.join("\n"), {
     headers: {
       "content-type": "text/csv; charset=utf-8",
-      "content-disposition": 'attachment; filename="xbk-subscribers.csv"',
+      "content-disposition": 'attachment; filename="bueno-subscribers.csv"',
       "cache-control": "no-store",
     },
   });

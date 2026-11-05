@@ -344,7 +344,7 @@ function LinkedAccounts() {
           </li>
         ))}
       </ul>
-      {!list.some((a) => a.providerId === "google") && (
+      {process.env.NEXT_PUBLIC_GOOGLE_ENABLED === "true" && !list.some((a) => a.providerId === "google") && (
         <Button variant="outline" disabled={busy} onClick={connect}>
           Connect Google
         </Button>

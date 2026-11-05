@@ -77,7 +77,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
             <Card title="Cancel or refund" hint="Returns the items to stock. Issue the refund in the Paystack dashboard.">
               <CancelOrderForm
                 orderId={order.id}
-                defaultMessage={`Hi ${vars.name},\n\nYour XBK order ${vars.reference} has been cancelled and your payment will be refunded to your original payment method.\n\nXBK`}
+                defaultMessage={`Hi ${vars.name},\n\nYour Bueno order ${vars.reference} has been cancelled and your payment will be refunded to your original payment method.\n\nBueno`}
               />
             </Card>
           )}

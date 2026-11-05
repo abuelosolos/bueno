@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 /**
  * Product image: photo fills the soft-cloud "studio" gray (multiply
  * blending melts white studio backdrops into it).
- * With no photo yet it renders the XBK mark as a placeholder.
+ * With no photo yet it renders the Bueno mark as a placeholder.
  */
 export function FramedImage({
   src,

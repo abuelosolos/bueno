@@ -13,6 +13,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:baseline": "tsx src/db/baseline.ts",
     "db:push": "drizzle-kit push",
+    "make-admin": "node scripts/make-admin.mjs",
     "db:studio": "drizzle-kit studio",
     "db:seed": "tsx src/db/seed.ts",
     "db:replace-catalogue": "tsx src/db/replace-catalogue.ts",
