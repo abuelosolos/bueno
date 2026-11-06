@@ -5,6 +5,7 @@ import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import { ProductView } from "@/components/product/ProductView";
 import { getApprovedReviews } from "@/lib/reviews";
 import { getAllProducts, getProductBySlug } from "@/lib/products";
+import { formatNaira } from "@/lib/utils";
 
 // Admin actions revalidate on change; this is the backstop for anything they miss.
 export const revalidate = 300;
@@ -14,7 +15,29 @@ type Params = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
-  return { title: product?.name ?? "Product" };
+  if (!product) return { title: "Product" };
+  // Shown under the link preview (WhatsApp etc.); the image is ./opengraph-image.ts.
+  const price = formatNaira(product.salePriceKobo ?? product.priceKobo);
+  const description = clip(`${price} · ${product.description || product.subtitle}`, 200);
+  return {
+    title: product.name,
+    description,
+    alternates: { canonical: `/product/${product.slug}` },
+    openGraph: {
+      type: "website",
+      siteName: "Bueno",
+      locale: "en_NG",
+      url: `/product/${product.slug}`,
+      title: product.name,
+      description,
+    },
+    twitter: { card: "summary_large_image", title: product.name, description },
+  };
+}
+
+function clip(text: string, max: number) {
+  const flat = text.replace(/\s+/g, " ").trim();
+  return flat.length <= max ? flat : `${flat.slice(0, max - 1).trimEnd()}…`;
 }
 
 export default async function ProductPage({ params }: Params) {
